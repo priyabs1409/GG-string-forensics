@@ -1,0 +1,2250 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* ============================================================
+       RESULTS PAGE
+       ============================================================ */
+
+    .results-page {
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .results-page *,
+    .json-report-modal * {
+        box-sizing: border-box;
+    }
+
+    .results-page .page-header {
+        width: 100%;
+        margin-bottom: 28px;
+    }
+
+    .results-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 24px;
+    }
+
+    .results-summary-grid .stat-card {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .results-page .risk-card {
+        width: 100%;
+        margin-bottom: 24px;
+    }
+
+    .results-page .card {
+        width: 100%;
+    }
+
+    .results-page .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .results-page .data-table {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .results-page .hash {
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+
+
+    /* ============================================================
+       REPORT ACTIONS
+       ============================================================ */
+
+    .report-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+    /*
+       Keep ALL report buttons in the same horizontal action group.
+       This prevents Back to Dashboard from appearing as plain text.
+    */
+    .report-actions > .btn-primary,
+    .report-actions > .btn-secondary {
+        width: auto;
+        min-width: 148px;
+        min-height: 42px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 10px 18px;
+
+        border-radius: 7px;
+
+        text-align: center;
+        text-decoration: none;
+        white-space: nowrap;
+
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1.2;
+
+        cursor: pointer;
+
+        box-sizing: border-box;
+
+        transition:
+            background 0.2s ease,
+            color 0.2s ease,
+            border-color 0.2s ease,
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+
+    /* ============================================================
+       PRIMARY REPORT BUTTONS
+       ============================================================ */
+
+    .report-actions > .btn-primary {
+        background: #ffb6c1;
+        color: #111111;
+        border: 1px solid #ffb6c1;
+    }
+
+    .report-actions > .btn-primary:hover,
+    .report-actions > .btn-primary:focus-visible {
+        background: #ffc7d0;
+        border-color: #ffc7d0;
+        color: #111111;
+
+        transform: translateY(-1px);
+
+        box-shadow:
+            0 6px 18px rgba(255, 182, 193, 0.16);
+
+        outline: none;
+    }
+
+
+    /* ============================================================
+       BACK TO DASHBOARD
+       ============================================================ */
+
+    /*
+       Explicitly style the secondary button because base.html may
+       otherwise render .btn-secondary as a plain text link.
+    */
+
+    .report-actions > .btn-secondary {
+        background: #151515;
+        color: #d6d6d6;
+
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .report-actions > .btn-secondary:hover,
+    .report-actions > .btn-secondary:focus-visible {
+        background: rgba(255, 182, 193, 0.08);
+        color: #ffb6c1;
+
+        border-color: rgba(255, 182, 193, 0.30);
+
+        transform: translateY(-1px);
+
+        box-shadow:
+            0 6px 18px rgba(0, 0, 0, 0.30);
+
+        outline: none;
+    }
+
+
+    /* ============================================================
+       REPORT META
+       ============================================================ */
+
+    .report-meta-group {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+        margin-top: 14px;
+        width: 100%;
+    }
+
+    .report-meta {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0;
+
+        color: #687180;
+
+        font-size: 9px;
+        line-height: 1.6;
+    }
+
+    .report-meta strong {
+        color: #aeb7c5;
+
+        font-family:
+            "Cascadia Code",
+            "Consolas",
+            monospace;
+
+        font-weight: 600;
+
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+
+    /* ============================================================
+       FORENSIC NOTICE
+       ============================================================ */
+
+    .results-page .results-forensic-notice {
+        width: 100%;
+        max-width: 1280px;
+
+        margin: 24px 0 0;
+        padding: 16px 18px;
+
+        box-sizing: border-box;
+
+        line-height: 1.7;
+        font-size: 10px;
+
+        color: #94a3b8;
+    }
+
+    .results-page .results-forensic-notice strong {
+        color: #cbd5e1;
+        font-weight: 700;
+    }
+
+
+    /* ============================================================
+       METHODOLOGY
+       ============================================================ */
+
+    .results-page .results-methodology {
+        width: 100%;
+
+        margin-top: 18px;
+        padding: 14px 16px;
+
+        line-height: 1.7;
+        font-size: 10px;
+
+        color: #94a3b8;
+    }
+
+    .results-page .results-methodology strong {
+        color: #cbd5e1;
+        font-weight: 700;
+    }
+
+
+    /* ============================================================
+       JSON MODAL
+       ============================================================ */
+
+    .json-report-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+
+        display: none;
+
+        align-items: center;
+        justify-content: center;
+
+        width: 100%;
+        height: 100%;
+
+        padding: 24px;
+
+        background: rgba(0, 0, 0, 0.82);
+    }
+
+    .json-report-modal.open {
+        display: flex;
+    }
+
+    .json-report-modal-backdrop {
+        position: absolute;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        background: transparent;
+    }
+
+    .json-report-modal-panel {
+        position: relative;
+        z-index: 1;
+
+        display: flex;
+        flex-direction: column;
+
+        width: min(1100px, 96vw);
+        height: min(780px, 92vh);
+        max-height: 92vh;
+
+        overflow: hidden;
+
+        background: #0b0b0b;
+
+        border: 1px solid rgba(255, 182, 193, 0.18);
+        border-radius: 10px;
+
+        box-shadow:
+            0 30px 90px rgba(0, 0, 0, 0.72);
+    }
+
+    .json-report-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 20px;
+
+        flex: 0 0 auto;
+
+        padding: 17px 20px;
+
+        background: #101010;
+
+        border-bottom:
+            1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .json-report-modal-header h2 {
+        margin: 3px 0 0;
+
+        color: #f1f1f1;
+
+        font-size: 15px;
+        line-height: 1.3;
+        font-weight: 800;
+    }
+
+    .json-report-filename {
+        max-width: 760px;
+
+        margin-top: 5px;
+
+        color: #6f7782;
+
+        font-family:
+            "Cascadia Code",
+            "Consolas",
+            monospace;
+
+        font-size: 9px;
+        line-height: 1.5;
+
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .json-report-close-button {
+        flex: 0 0 auto;
+
+        width: 34px;
+        height: 34px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 0;
+
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 6px;
+
+        background: #151515;
+        color: #8a8a8a;
+
+        font-size: 21px;
+        line-height: 1;
+
+        cursor: pointer;
+
+        transition:
+            color 0.2s ease,
+            background 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    .json-report-close-button:hover,
+    .json-report-close-button:focus-visible {
+        color: #ffb6c1;
+
+        background: rgba(255, 182, 193, 0.07);
+
+        border-color:
+            rgba(255, 182, 193, 0.24);
+
+        outline: none;
+    }
+
+    .json-report-status {
+        flex: 0 0 auto;
+
+        min-height: 34px;
+
+        display: flex;
+        align-items: center;
+
+        padding: 8px 20px;
+
+        background: #0e0e0e;
+
+        border-bottom:
+            1px solid rgba(255, 255, 255, 0.05);
+
+        color: #777;
+
+        font-size: 9px;
+        line-height: 1.5;
+    }
+
+    .json-report-status.success {
+        color: #86efac;
+    }
+
+    .json-report-status.error {
+        color: #fca5a5;
+    }
+
+    .json-report-content-wrapper {
+        flex: 1 1 auto;
+
+        min-height: 0;
+
+        overflow: auto;
+
+        background: #070707;
+    }
+
+    .json-report-content {
+        display: block;
+
+        min-height: 100%;
+        width: 100%;
+
+        margin: 0;
+        padding: 22px;
+
+        color: #d5d5d5;
+
+        font-family:
+            "Cascadia Code",
+            "Consolas",
+            "Courier New",
+            monospace;
+
+        font-size: 11px;
+        line-height: 1.65;
+
+        white-space: pre;
+        overflow: visible;
+    }
+
+    .json-report-modal-footer {
+        flex: 0 0 auto;
+
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+        gap: 10px;
+
+        padding: 12px 20px;
+
+        background: #101010;
+
+        border-top:
+            1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .json-report-modal-footer .report-secondary-button,
+    .json-report-modal-footer .report-download-button {
+        min-width: 100px;
+        min-height: 34px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        padding: 8px 14px;
+
+        border-radius: 6px;
+
+        font-size: 9px;
+        font-weight: 700;
+
+        text-decoration: none;
+
+        cursor: pointer;
+    }
+
+    .json-report-modal-footer .report-secondary-button {
+        border: 1px solid rgba(255, 255, 255, 0.10);
+
+        background: #181818;
+        color: #aaa;
+    }
+
+    .json-report-modal-footer .report-secondary-button:hover,
+    .json-report-modal-footer .report-secondary-button:focus-visible {
+        border-color:
+            rgba(255, 182, 193, 0.24);
+
+        background:
+            rgba(255, 182, 193, 0.07);
+
+        color: #ffb6c1;
+
+        outline: none;
+    }
+
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+
+    @media (max-width: 1100px) {
+
+        .results-summary-grid {
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+
+    @media (max-width: 700px) {
+
+        .results-page .report-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .results-page .report-actions > .btn-primary,
+        .results-page .report-actions > .btn-secondary {
+            width: 100%;
+        }
+
+        .json-report-modal {
+            padding: 10px;
+        }
+
+        .json-report-modal-panel {
+            width: 100%;
+            height: 95vh;
+            max-height: 95vh;
+        }
+
+        .json-report-modal-header {
+            padding: 14px 15px;
+        }
+
+        .json-report-content {
+            padding: 15px;
+            font-size: 9px;
+        }
+
+        .json-report-modal-footer {
+            padding: 10px 15px;
+        }
+
+    }
+
+
+    @media (max-width: 520px) {
+
+        .results-summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .json-report-modal-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .json-report-modal-footer .report-secondary-button,
+        .json-report-modal-footer .report-download-button {
+            width: 100%;
+        }
+
+    }
+</style>
+
+
+{% set analysis = result.get("analysis", {}) %}
+{% set file = result.get("file", {}) %}
+{% set indicators = result.get("indicators", {}) %}
+{% set yara = result.get("yara", {}) %}
+{% set risk = result.get("risk", {}) %}
+{% set string_data = result.get("strings", {}) %}
+{% set report_data = result.get("reports", {}) %}
+
+{% set report_json_filename = report_data.get("json", "") %}
+
+{% if report_json_filename %}
+    {% set report_json_filename =
+        report_json_filename.replace("\\", "/").split("/")[-1]
+    %}
+{% endif %}
+
+{% set json_view_url =
+    report_data.get("json_view_url", "")
+%}
+
+{% set download_url =
+    report_data.get("download_url", "")
+%}
+
+
+<!-- ============================================================
+     RESULTS PAGE
+     ============================================================ -->
+
+<div class="results-page">
+
+
+    <!-- ========================================================
+         HEADER
+         ======================================================== -->
+
+    <section class="page-header">
+
+        <div>
+
+            <div class="eyebrow">
+                DIGITAL FORENSICS
+            </div>
+
+            <h1>
+                Forensic Analysis Results
+            </h1>
+
+            <p>
+                Detailed static analysis results including file metadata,
+                extracted strings, forensic indicators, YARA detections,
+                entropy and heuristic risk assessment.
+            </p>
+
+        </div>
+
+        <span class="badge badge-green">
+            ANALYSIS COMPLETE
+        </span>
+
+    </section>
+
+
+    <!-- ========================================================
+         SUMMARY
+         ======================================================== -->
+
+    <section class="results-summary-grid">
+
+        <div class="stat-card">
+
+            <div class="stat-label">
+                Analysis ID
+            </div>
+
+            <div
+                class="stat-value"
+                style="font-size: 15px;"
+            >
+                {{ analysis.get("id", "N/A") }}
+            </div>
+
+            <div class="stat-meta">
+                Forensic analysis identifier
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-label">
+                Strings Extracted
+            </div>
+
+            <div class="stat-value">
+                {{ string_data.get("total", 0) }}
+            </div>
+
+            <div class="stat-meta">
+                ASCII + Unicode
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-label">
+                Indicators
+            </div>
+
+            <div class="stat-value">
+                {{ indicators.get("total", 0) }}
+            </div>
+
+            <div class="stat-meta">
+                Potential forensic artifacts
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-label">
+                YARA Matches
+            </div>
+
+            <div class="stat-value">
+                {{ yara.get(
+                    "match_count",
+                    yara.get("total", 0)
+                ) }}
+            </div>
+
+            <div class="stat-meta">
+                Signature-based detections
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         RISK
+         ======================================================== -->
+
+    <section class="risk-card">
+
+        <div>
+
+            <div class="risk-label">
+                Heuristic Risk Score
+            </div>
+
+            <div class="risk-score">
+                {{ risk.get("score", 0) }}/100
+            </div>
+
+            <div
+                style="
+                    margin-top: 5px;
+                    color: #94a3b8;
+                    font-size: 10px;
+                "
+            >
+                Investigative heuristic —
+                not a definitive malware verdict.
+            </div>
+
+        </div>
+
+
+        {% set risk_level =
+            risk.get("level", "minimal")|lower
+        %}
+
+
+        {% if risk_level in ["critical", "high"] %}
+
+            <span
+                class="risk-level"
+                style="
+                    background: #fef2f2;
+                    color: #b91c1c;
+                "
+            >
+                {{ risk.get("level", "UNKNOWN")|upper }}
+            </span>
+
+        {% elif risk_level == "medium" %}
+
+            <span
+                class="risk-level"
+                style="
+                    background: #fefce8;
+                    color: #a16207;
+                "
+            >
+                {{ risk.get("level", "MEDIUM")|upper }}
+            </span>
+
+        {% elif risk_level == "low" %}
+
+            <span
+                class="risk-level"
+                style="
+                    background: #eff6ff;
+                    color: #1d4ed8;
+                "
+            >
+                {{ risk.get("level", "LOW")|upper }}
+            </span>
+
+        {% else %}
+
+            <span
+                class="risk-level"
+                style="
+                    background: #f0fdf4;
+                    color: #15803d;
+                "
+            >
+                {{ risk.get("level", "MINIMAL")|upper }}
+            </span>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ========================================================
+         FILE INFORMATION
+         ======================================================== -->
+
+    <section class="card">
+
+        <div class="card-header">
+
+            <div>
+
+                <div class="card-title">
+                    File Information
+                </div>
+
+                <div class="card-description">
+                    Cryptographic and structural metadata
+                </div>
+
+            </div>
+
+            <span class="badge badge-blue">
+                METADATA
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="table-wrapper">
+
+                <table class="data-table">
+
+                    <tbody>
+
+                        <tr>
+                            <th>Filename</th>
+
+                            <td>
+                                {{ file.get(
+                                    "original_filename",
+                                    file.get("filename", "N/A")
+                                ) }}
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <th>Size</th>
+
+                            <td>
+                                {{ file.get("size", 0) }} bytes
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <th>MD5</th>
+
+                            <td>
+                                <span class="hash">
+                                    {{ file.get("md5", "N/A") }}
+                                </span>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <th>SHA-256</th>
+
+                            <td>
+                                <span class="hash">
+                                    {{ file.get("sha256", "N/A") }}
+                                </span>
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <th>Entropy</th>
+
+                            <td>
+                                {{ file.get("entropy", "N/A") }}
+                            </td>
+                        </tr>
+
+
+                        <tr>
+                            <th>Analysis Status</th>
+
+                            <td>
+                                {{ analysis.get("status", "N/A") }}
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         STRING EXTRACTION
+         ======================================================== -->
+
+    <section
+        class="card"
+        style="margin-top: 24px;"
+    >
+
+        <div class="card-header">
+
+            <div>
+
+                <div class="card-title">
+                    String Extraction
+                </div>
+
+                <div class="card-description">
+                    Recovered printable strings from the analyzed evidence
+                </div>
+
+            </div>
+
+            <span class="badge badge-blue">
+                STRINGS
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Total
+                    </div>
+
+                    <div class="stat-value">
+                        {{ string_data.get("total", 0) }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        ASCII
+                    </div>
+
+                    <div class="stat-value">
+                        {{ string_data.get(
+                            "ascii_count",
+                            string_data.get("ascii", 0)
+                        ) }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Unicode
+                    </div>
+
+                    <div class="stat-value">
+                        {{ string_data.get(
+                            "unicode_count",
+                            string_data.get("unicode", 0)
+                        ) }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% set extracted_strings =
+                string_data.get("items", [])
+            %}
+
+
+            {% if extracted_strings %}
+
+                <div
+                    class="table-wrapper"
+                    style="margin-top: 20px;"
+                >
+
+                    <table class="data-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Value</th>
+                                <th>Offset</th>
+                                <th>Length</th>
+                                <th>Encoding</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for string in extracted_strings[:100] %}
+
+                                <tr>
+
+                                    <td>
+                                        <span class="hash">
+                                            {{ string.get("value", "") }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ string.get(
+                                            "offset",
+                                            "N/A"
+                                        ) }}
+                                    </td>
+
+                                    <td>
+                                        {{ string.get(
+                                            "length",
+                                            "N/A"
+                                        ) }}
+                                    </td>
+
+                                    <td>
+                                        {{ string.get(
+                                            "encoding",
+                                            "N/A"
+                                        ) }}
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-state-icon">
+                        ◌
+                    </div>
+
+                    <h3>
+                        No string records available
+                    </h3>
+
+                    <p>
+                        The analysis completed without returning
+                        detailed string records.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         FORENSIC INDICATORS
+         ======================================================== -->
+
+    <section
+        class="card"
+        style="margin-top: 24px;"
+    >
+
+        <div class="card-header">
+
+            <div>
+
+                <div class="card-title">
+                    Forensic Indicators
+                </div>
+
+                <div class="card-description">
+                    Potentially relevant artifacts identified during analysis
+                </div>
+
+            </div>
+
+            <span class="badge badge-yellow">
+                IOC DETECTION
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        URLs
+                    </div>
+
+                    <div class="stat-value">
+                        {{ indicators.get("urls", [])|length }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        IP Addresses
+                    </div>
+
+                    <div class="stat-value">
+                        {{ indicators.get(
+                            "ip_addresses",
+                            []
+                        )|length }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Emails
+                    </div>
+
+                    <div class="stat-value">
+                        {{ indicators.get(
+                            "emails",
+                            []
+                        )|length }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <div class="stat-label">
+                        Commands
+                    </div>
+
+                    <div class="stat-value">
+                        {{ indicators.get(
+                            "suspicious_commands",
+                            []
+                        )|length }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% set indicator_categories = [
+                ("URLs", "urls"),
+                ("IP Addresses", "ip_addresses"),
+                ("Email Addresses", "emails"),
+                ("Windows Paths", "windows_paths"),
+                ("UNC Paths", "unc_paths"),
+                ("Registry Keys", "registry_keys"),
+                ("Suspicious Commands", "suspicious_commands"),
+                ("Passwords", "passwords")
+            ] %}
+
+
+            <div
+                class="table-wrapper"
+                style="margin-top: 20px;"
+            >
+
+                <table class="data-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Category</th>
+                            <th>Value</th>
+                            <th>Severity</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for label, key in indicator_categories %}
+
+                            {% for finding in indicators.get(key, []) %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ label }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if finding is mapping %}
+
+                                            <span class="hash">
+                                                {{ finding.get(
+                                                    "value",
+                                                    ""
+                                                ) }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="hash">
+                                                {{ finding }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if finding is mapping %}
+
+                                            {% set severity =
+                                                finding.get(
+                                                    "severity",
+                                                    "medium"
+                                                )|lower
+                                            %}
+
+
+                                            {% if severity == "high" %}
+
+                                                <span class="badge badge-red">
+                                                    HIGH
+                                                </span>
+
+                                            {% elif severity == "low" %}
+
+                                                <span class="badge badge-green">
+                                                    LOW
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge badge-yellow">
+                                                    MEDIUM
+                                                </span>
+
+                                            {% endif %}
+
+                                        {% else %}
+
+                                            <span class="badge badge-yellow">
+                                                DETECTED
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        {% endfor %}
+
+
+                        {% if indicators.get("total", 0) == 0 %}
+
+                            <tr>
+
+                                <td
+                                    colspan="3"
+                                    style="text-align: center;"
+                                >
+
+                                    <div class="empty-state">
+
+                                        <div class="empty-state-icon">
+                                            ✓
+                                        </div>
+
+                                        <h3>
+                                            No forensic indicators detected
+                                        </h3>
+
+                                        <p>
+                                            No URLs, IP addresses, emails,
+                                            paths, registry keys or suspicious
+                                            commands were identified.
+                                        </p>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         YARA RESULTS
+         ======================================================== -->
+
+    <section
+        class="card"
+        style="margin-top: 24px;"
+    >
+
+        <div class="card-header">
+
+            <div>
+
+                <div class="card-title">
+                    YARA Detection Results
+                </div>
+
+                <div class="card-description">
+                    Signature-based analysis against configured YARA rules
+                </div>
+
+            </div>
+
+            <span class="badge badge-green">
+                YARA
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            {% set yara_matches =
+                yara.get("matches", [])
+            %}
+
+
+            {% if yara_matches %}
+
+                <div class="table-wrapper">
+
+                    <table class="data-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Rule</th>
+                                <th>Namespace</th>
+                                <th>Tags</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for match in yara_matches %}
+
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            {{ match.get(
+                                                "rule",
+                                                "Unknown"
+                                            ) }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {{ match.get(
+                                            "namespace",
+                                            "default"
+                                        ) }}
+                                    </td>
+
+                                    <td>
+
+                                        {% for tag in match.get(
+                                            "tags",
+                                            []
+                                        ) %}
+
+                                            <span
+                                                class="badge badge-red"
+                                                style="margin-right: 4px;"
+                                            >
+                                                {{ tag }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span
+                                                style="
+                                                    color: #94a3b8;
+                                                "
+                                            >
+                                                No tags
+                                            </span>
+
+                                        {% endfor %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-state-icon">
+                        ✓
+                    </div>
+
+                    <h3>
+                        No YARA rules matched
+                    </h3>
+
+                    <p>
+                        The analyzed file did not match any configured
+                        YARA detection signatures.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         RISK DETAILS
+         ======================================================== -->
+
+    <section
+        class="card"
+        style="margin-top: 24px;"
+    >
+
+        <div class="card-header">
+
+            <div>
+
+                <div class="card-title">
+                    Risk Assessment Details
+                </div>
+
+                <div class="card-description">
+                    Factors contributing to the investigative risk score
+                </div>
+
+            </div>
+
+            <span class="badge badge-blue">
+                HEURISTICS
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            {% set reasons =
+                risk.get("reasons", [])
+            %}
+
+
+            {% if reasons %}
+
+                <ul
+                    style="
+                        padding-left: 20px;
+                        margin: 0;
+                        color: #94a3b8;
+                        font-size: 11px;
+                        line-height: 1.8;
+                    "
+                >
+
+                    {% for reason in reasons %}
+
+                        <li>
+                            {{ reason }}
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div class="empty-state-icon">
+                        ✓
+                    </div>
+
+                    <h3>
+                        No elevated risk factors
+                    </h3>
+
+                    <p>
+                        No heuristic factors contributed to an elevated
+                        risk score during this analysis.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+
+            {% if risk.get("methodology") %}
+
+                <div class="security-notice results-methodology">
+
+                    <strong>
+                        Methodology:
+                    </strong>
+
+                    {{ risk.get("methodology") }}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         REPORT ACTIONS
+         ======================================================== -->
+
+    <section
+        class="card"
+        style="margin-top: 24px;"
+    >
+
+        <div class="card-header">
+
+            <div>
+
+                <div class="card-title">
+                    Analysis Reports
+                </div>
+
+                <div class="card-description">
+                    View the report inside the application or download
+                    the JSON file to your computer.
+                </div>
+
+            </div>
+
+            <span class="badge badge-blue">
+                REPORTS
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="report-actions">
+
+                {% if report_json_filename %}
+
+                    <!-- VIEW JSON -->
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        id="viewJsonReportButton"
+                    >
+                        View JSON Report
+                    </button>
+
+
+                    <!-- DOWNLOAD JSON -->
+                    <a
+                        href="{{ url_for(
+                            'download_report',
+                            filename=report_json_filename
+                        ) }}"
+                        class="btn-primary"
+                        download
+                    >
+                        Download JSON Report
+                    </a>
+
+                {% endif %}
+
+
+                <!-- BACK TO DASHBOARD -->
+                <a
+                    href="{{ url_for('dashboard') }}"
+                    class="btn-secondary"
+                >
+                    Back to Dashboard
+                </a>
+
+
+                <!-- NEW ANALYSIS -->
+                <a
+                    href="{{ url_for('index') }}"
+                    class="btn-primary"
+                >
+                    New Analysis
+                </a>
+
+            </div>
+
+
+            {% if report_json_filename %}
+
+                <div class="report-meta-group">
+
+                    <div class="report-meta">
+
+                        <span>
+                            JSON Report:
+                        </span>
+
+                        <strong>
+                            {{ report_json_filename }}
+                        </strong>
+
+                    </div>
+
+                    <div class="report-meta">
+
+                        <span>
+                            Analysis ID:
+                        </span>
+
+                        <strong>
+                            {{ analysis.get("id", "N/A") }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <div class="report-meta-group">
+
+                    <div class="report-meta">
+
+                        <span>
+                            Analysis ID:
+                        </span>
+
+                        <strong>
+                            {{ analysis.get("id", "N/A") }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         FORENSIC NOTICE
+         ======================================================== -->
+
+    <div class="security-notice results-forensic-notice">
+
+        <strong>
+            Forensic Notice:
+        </strong>
+
+        This analysis uses static string extraction, indicator detection,
+        YARA signatures and heuristic scoring. Results are investigative
+        evidence and should not be interpreted as a definitive malware
+        classification without additional analysis.
+
+    </div>
+
+</div>
+
+
+<!-- ================================================================
+     JSON REPORT PREVIEW MODAL
+     ================================================================ -->
+
+<div
+    id="jsonReportModal"
+    class="json-report-modal"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="jsonReportModalTitle"
+>
+
+    <div
+        class="json-report-modal-backdrop"
+        aria-hidden="true"
+    ></div>
+
+
+    <div class="json-report-modal-panel">
+
+        <div class="json-report-modal-header">
+
+            <div>
+
+                <div class="eyebrow">
+                    FORENSIC EVIDENCE
+                </div>
+
+                <h2 id="jsonReportModalTitle">
+                    JSON Report
+                </h2>
+
+                <div
+                    id="jsonReportFilename"
+                    class="json-report-filename"
+                >
+                    {{ report_json_filename or "JSON Report" }}
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                id="jsonReportCloseButton"
+                class="json-report-close-button"
+                aria-label="Close JSON report"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div
+            id="jsonReportStatus"
+            class="json-report-status"
+            aria-live="polite"
+        >
+            Ready.
+        </div>
+
+
+        <div class="json-report-content-wrapper">
+
+            <pre
+                id="jsonReportContent"
+                class="json-report-content"
+            ></pre>
+
+        </div>
+
+
+        <div class="json-report-modal-footer">
+
+            <button
+                type="button"
+                id="jsonReportCloseFooter"
+                class="report-secondary-button"
+            >
+                Close
+            </button>
+
+
+            {% if report_json_filename %}
+
+                <a
+                    id="jsonReportDownloadButton"
+                    href="{{ url_for(
+                        'download_report',
+                        filename=report_json_filename
+                    ) }}"
+                    class="report-download-button btn-primary"
+                    download
+                >
+                    Download JSON
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+"use strict";
+
+(function () {
+
+    function initializeJsonReport() {
+
+        const modal =
+            document.getElementById("jsonReportModal");
+
+        if (!modal) {
+            return;
+        }
+
+
+        const modalBackdrop =
+            modal.querySelector(
+                ".json-report-modal-backdrop"
+            );
+
+        const closeButton =
+            document.getElementById(
+                "jsonReportCloseButton"
+            );
+
+        const closeFooter =
+            document.getElementById(
+                "jsonReportCloseFooter"
+            );
+
+        const content =
+            document.getElementById(
+                "jsonReportContent"
+            );
+
+        const status =
+            document.getElementById(
+                "jsonReportStatus"
+            );
+
+        const filename =
+            document.getElementById(
+                "jsonReportFilename"
+            );
+
+        const downloadButton =
+            document.getElementById(
+                "jsonReportDownloadButton"
+            );
+
+        const openButton =
+            document.getElementById(
+                "viewJsonReportButton"
+            );
+
+
+        if (
+            !modalBackdrop ||
+            !closeButton ||
+            !closeFooter ||
+            !content ||
+            !status ||
+            !filename ||
+            !openButton
+        ) {
+            return;
+        }
+
+
+        const jsonUrl =
+            {{ json_view_url|tojson }};
+
+
+        let lastFocusedElement = null;
+
+
+        function setStatus(message, state) {
+
+            status.textContent =
+                message;
+
+            status.className =
+                "json-report-status";
+
+            if (state) {
+                status.classList.add(state);
+            }
+
+        }
+
+
+        function openModal() {
+
+            if (!jsonUrl) {
+
+                setStatus(
+                    "JSON report URL is unavailable.",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            lastFocusedElement =
+                document.activeElement;
+
+
+            modal.classList.add("open");
+
+            modal.setAttribute(
+                "aria-hidden",
+                "false"
+            );
+
+            document.body.classList.add(
+                "json-modal-open"
+            );
+
+
+            content.textContent =
+                "";
+
+
+            setStatus(
+                "Loading JSON report..."
+            );
+
+
+            if (downloadButton) {
+
+                downloadButton.setAttribute(
+                    "href",
+                    {{ download_url|tojson }}
+                );
+
+            }
+
+
+            closeButton.focus();
+
+
+            fetch(
+                jsonUrl,
+                {
+                    method: "GET",
+
+                    headers: {
+                        "Accept":
+                            "application/json"
+                    },
+
+                    cache: "no-store"
+                }
+            )
+
+            .then(function (response) {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "HTTP " +
+                        response.status
+                    );
+
+                }
+
+                return response.json();
+
+            })
+
+            .then(function (data) {
+
+                content.textContent =
+                    JSON.stringify(
+                        data,
+                        null,
+                        4
+                    );
+
+                setStatus(
+                    "JSON report loaded successfully.",
+                    "success"
+                );
+
+            })
+
+            .catch(function (error) {
+
+                console.error(
+                    "Unable to load JSON report:",
+                    error
+                );
+
+                content.textContent =
+                    "Unable to load JSON report.\n\n" +
+                    (
+                        error &&
+                        error.message
+                            ? error.message
+                            : "Unknown error."
+                    );
+
+                setStatus(
+                    "Unable to load JSON report.",
+                    "error"
+                );
+
+            });
+
+        }
+
+
+        function closeModal() {
+
+            modal.classList.remove("open");
+
+            modal.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+            document.body.classList.remove(
+                "json-modal-open"
+            );
+
+
+            content.textContent =
+                "";
+
+            setStatus("Ready");
+
+
+            if (
+                lastFocusedElement &&
+                document.body.contains(
+                    lastFocusedElement
+                )
+            ) {
+
+                lastFocusedElement.focus();
+
+            }
+
+
+            lastFocusedElement =
+                null;
+
+        }
+
+
+        openButton.addEventListener(
+            "click",
+            openModal
+        );
+
+
+        closeButton.addEventListener(
+            "click",
+            closeModal
+        );
+
+
+        closeFooter.addEventListener(
+            "click",
+            closeModal
+        );
+
+
+        modalBackdrop.addEventListener(
+            "click",
+            closeModal
+        );
+
+
+        document.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Escape" &&
+                    modal.classList.contains("open")
+                ) {
+
+                    event.preventDefault();
+
+                    closeModal();
+
+                }
+
+            }
+        );
+
+
+        modal.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key !== "Tab" ||
+                    !modal.classList.contains("open")
+                ) {
+                    return;
+                }
+
+
+                const focusableElements =
+                    modal.querySelectorAll(
+                        'button, a[href], [tabindex]:not([tabindex="-1"])'
+                    );
+
+
+                if (!focusableElements.length) {
+                    return;
+                }
+
+
+                const first =
+                    focusableElements[0];
+
+                const last =
+                    focusableElements[
+                        focusableElements.length - 1
+                    ];
+
+
+                if (
+                    event.shiftKey &&
+                    document.activeElement === first
+                ) {
+
+                    event.preventDefault();
+
+                    last.focus();
+
+                }
+
+                else if (
+                    !event.shiftKey &&
+                    document.activeElement === last
+                ) {
+
+                    event.preventDefault();
+
+                    first.focus();
+
+                }
+
+            }
+        );
+
+    }
+
+
+    if (
+        document.readyState === "loading"
+    ) {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeJsonReport
+        );
+
+    }
+
+    else {
+
+        initializeJsonReport();
+
+    }
+
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,2964 @@
+{% extends "base.html" %}
+
+
+{% block head %}
+
+<style>
+
+/* ================================================================
+   DASHBOARD
+   ================================================================ */
+
+.dashboard-header {
+    align-items: center;
+}
+
+.dashboard-heading {
+    min-width: 0;
+}
+
+.eyebrow,
+.panel-eyebrow {
+    color: #d58b9d;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.dashboard-heading h1 {
+    margin-top: 5px;
+}
+
+.dashboard-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.dashboard-action {
+    min-height: 37px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 15px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        transform .2s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.dashboard-action:hover {
+    transform: translateY(-1px);
+}
+
+.dashboard-action.primary {
+    background: #d58b9d;
+    color: #090909;
+    border: 1px solid #d58b9d;
+}
+
+.dashboard-action.secondary {
+    background: #111;
+    color: #ead7dc;
+    border: 1px solid #2c2527;
+}
+
+
+/* ================================================================
+   STATUS
+   ================================================================ */
+
+.dashboard-status-bar {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 0 15px;
+    border: 1px solid #272124;
+    border-radius: 8px;
+    background: #0d0d0d;
+}
+
+.dashboard-status-left,
+.dashboard-status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-main {
+    color: #e8dfe2;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.status-secondary,
+.status-divider,
+.dashboard-status-right {
+    color: #75676c;
+    font-size: 9px;
+}
+
+.dashboard-status-right strong {
+    color: #d58b9d;
+}
+
+.live-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d58b9d;
+    box-shadow: 0 0 0 4px rgba(213,139,157,.09);
+}
+
+
+/* ================================================================
+   STATISTICS
+   ================================================================ */
+
+.dashboard-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.dashboard-stat-card {
+    min-width: 0;
+    padding: 18px;
+    background: #111;
+    border: 1px solid #272124;
+    border-radius: 9px;
+}
+
+.stat-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.dashboard-stat-label {
+    color: #75676c;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+}
+
+.dashboard-stat-icon {
+    width: 25px;
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #33282c;
+    border-radius: 6px;
+    color: #d58b9d;
+    background: #171113;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.dashboard-stat-number {
+    margin-top: 12px;
+    color: #f2eaed;
+    font-size: 25px;
+    line-height: 1;
+    font-weight: 800;
+}
+
+.dashboard-stat-description {
+    margin-top: 8px;
+    color: #75676c;
+    font-size: 9px;
+}
+
+
+/* ================================================================
+   CHARTS
+   ================================================================ */
+
+.dashboard-chart-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0,1fr)
+        minmax(0,1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.chart-panel {
+    min-width: 0;
+}
+
+.dashboard-chart-body {
+    padding: 19px;
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+
+/* ================================================================
+   MAIN GRID
+   ================================================================ */
+
+.dashboard-main-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0,1.65fr)
+        minmax(300px,.85fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+
+/* ================================================================
+   PANELS
+   ================================================================ */
+
+.dashboard-panel {
+    min-width: 0;
+    overflow: hidden;
+    background: #111;
+    border: 1px solid #272124;
+    border-radius: 9px;
+}
+
+.dashboard-panel-header {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px 19px;
+    border-bottom: 1px solid #242022;
+}
+
+.dashboard-panel-header h2,
+.section-heading h2,
+.quick-actions-heading h2 {
+    margin-top: 4px;
+    color: #eee5e8;
+    font-size: 14px;
+}
+
+.dashboard-panel-header p {
+    margin-top: 4px;
+    color: #75676c;
+    font-size: 9px;
+}
+
+.panel-badge {
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #1a1315;
+    border: 1px solid #36282d;
+    color: #d58b9d;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    white-space: nowrap;
+}
+
+.dashboard-panel-body {
+    padding: 19px;
+}
+
+
+/* ================================================================
+   TABLE
+   ================================================================ */
+
+.analysis-table-wrapper {
+    width: 100%;
+    max-height: 280px;
+    overflow-x: auto;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #4b3940 #0d0d0d;
+}
+
+.analysis-table-wrapper::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.analysis-table-wrapper::-webkit-scrollbar-track {
+    background: #0d0d0d;
+    border-radius: 10px;
+}
+
+.analysis-table-wrapper::-webkit-scrollbar-thumb {
+    background: #4b3940;
+    border-radius: 10px;
+}
+
+.analysis-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #70515b;
+}
+
+.analysis-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+.analysis-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 9px 10px;
+    background: #0d0d0d;
+    border-bottom: 1px solid #292326;
+    color: #75676c;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .9px;
+    text-align: left;
+}
+
+.analysis-table th:nth-child(6) {
+    padding-left: 18px;
+}
+
+.analysis-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid #201c1e;
+    color: #cfc3c7;
+    font-size: 9px;
+}
+
+.analysis-table tbody tr:hover {
+    background: #171315;
+}
+
+.analysis-id {
+    color: #d58b9d;
+    font-family: Consolas,monospace;
+    font-size: 8px;
+}
+
+.analysis-filename {
+    display: block;
+    max-width: 190px;
+    overflow: hidden;
+    color: #d8ced1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.table-number {
+    color: #bdaeb3;
+    font-family: Consolas,monospace;
+}
+
+
+/* ================================================================
+   RISK
+   ================================================================ */
+
+.risk-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 57px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    font-size: 6px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+
+.risk-badge.minimal {
+    background: #171b18;
+    color: #9bbba6;
+}
+
+.risk-badge.low {
+    background: #181b17;
+    color: #b4bc92;
+}
+
+.risk-badge.medium {
+    background: #1c1813;
+    color: #d0ae76;
+}
+
+.risk-badge.high {
+    background: #211617;
+    color: #d98e9c;
+}
+
+.risk-badge.critical {
+    background: #241215;
+    color: #f0a2b0;
+}
+
+.risk-row {
+    margin-bottom: 17px;
+}
+
+.risk-row-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    color: #a9989e;
+    font-size: 9px;
+}
+
+.risk-row-label strong {
+    color: #e4dadd;
+    font-family: Consolas,monospace;
+}
+
+.risk-progress {
+    width: 100%;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #211d1f;
+}
+
+.risk-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.minimal-fill {
+    background: #8cae98;
+}
+
+.low-fill {
+    background: #b1ad82;
+}
+
+.medium-fill {
+    background: #c4a067;
+}
+
+.high-fill {
+    background: #c47d8b;
+}
+
+.critical-fill {
+    background: #df7082;
+}
+
+.risk-methodology {
+    padding: 12px;
+    border: 1px solid #292225;
+    border-radius: 7px;
+    background: #0d0d0d;
+}
+
+.methodology-label {
+    color: #d58b9d;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.risk-methodology p {
+    margin-top: 5px;
+    color: #75676c;
+    font-size: 8px;
+    line-height: 1.6;
+}
+
+
+/* ================================================================
+   EMPTY STATE
+   ================================================================ */
+
+.dashboard-empty-state {
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.dashboard-empty-state.compact {
+    min-height: 150px;
+}
+
+.empty-symbol {
+    margin-bottom: 10px;
+    color: #503d43;
+    font-size: 28px;
+}
+
+.dashboard-empty-state h3 {
+    color: #cbbdc1;
+    font-size: 13px;
+}
+
+.dashboard-empty-state p {
+    max-width: 420px;
+    margin-top: 6px;
+    color: #75676c;
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+.empty-action {
+    margin-top: 14px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #d58b9d;
+    color: #0b090a;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+
+/* ================================================================
+   METRICS
+   ================================================================ */
+
+.dashboard-section {
+    margin-bottom: 20px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.section-note {
+    color: #66585e;
+    font-size: 8px;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 13px;
+}
+
+.metric-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #111;
+    border: 1px solid #272124;
+    border-radius: 8px;
+}
+
+.metric-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #171113;
+    border: 1px solid #34272b;
+    color: #d58b9d;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.metric-content {
+    min-width: 0;
+}
+
+.metric-label {
+    display: block;
+    color: #66585e;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.metric-value {
+    display: block;
+    margin-top: 3px;
+    color: #e8dfe2;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.metric-description {
+    display: block;
+    margin-top: 2px;
+    color: #75676c;
+    font-size: 7px;
+}
+
+
+/* ================================================================
+   INDICATORS
+   ================================================================ */
+
+.indicator-panel,
+.entropy-panel {
+    margin-bottom: 20px;
+}
+
+.indicator-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+}
+
+.indicator-card {
+    padding: 12px;
+    border: 1px solid #292326;
+    border-radius: 7px;
+    background: #0d0d0d;
+}
+
+.indicator-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.indicator-category {
+    color: #b9aab0;
+    font-size: 8px;
+}
+
+.indicator-count {
+    color: #d58b9d;
+    font-family: Consolas,monospace;
+    font-weight: 800;
+}
+
+.indicator-bar {
+    height: 4px;
+    margin-top: 9px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #201b1d;
+}
+
+.indicator-bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: #d58b9d;
+}
+
+
+/* ================================================================
+   ENTROPY
+   ================================================================ */
+
+.entropy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-height: 280px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #4b3940 #0d0d0d;
+    padding-right: 6px;
+}
+
+.entropy-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.entropy-list::-webkit-scrollbar-track {
+    background: #0d0d0d;
+    border-radius: 10px;
+}
+
+.entropy-list::-webkit-scrollbar-thumb {
+    background: #4b3940;
+    border-radius: 10px;
+}
+
+.entropy-list::-webkit-scrollbar-thumb:hover {
+    background: #70515b;
+}
+
+.entropy-row {
+    display: grid;
+    grid-template-columns:
+        minmax(160px,1fr)
+        minmax(180px,2fr)
+        65px;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
+}
+
+.entropy-file {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.entropy-file-name {
+    overflow: hidden;
+    color: #b9aab0;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.entropy-value {
+    color: #d58b9d;
+    font-family: Consolas,monospace;
+    font-size: 8px;
+    white-space: nowrap;
+}
+
+.entropy-track {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #211d1f;
+}
+
+.entropy-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: #d58b9d;
+}
+
+.entropy-class {
+    color: #75676c;
+    font-size: 7px;
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+}
+
+
+/* ================================================================
+   PIPELINE
+   ================================================================ */
+
+.dashboard-pipeline {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+}
+
+.dashboard-pipeline-step {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    background: #111;
+    border: 1px solid #272124;
+    border-radius: 8px;
+}
+
+.pipeline-step-number {
+    color: #d58b9d;
+    font-family: Consolas,monospace;
+    font-weight: 800;
+}
+
+.pipeline-step-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.pipeline-step-content strong {
+    color: #d8ced1;
+    font-size: 9px;
+}
+
+.pipeline-step-content span {
+    margin-top: 4px;
+    color: #75676c;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+
+/* ================================================================
+   QUICK ACTIONS
+   ================================================================ */
+
+.quick-actions-panel {
+    margin-bottom: 20px;
+    padding: 18px;
+    background: #111;
+    border: 1px solid #272124;
+    border-radius: 9px;
+}
+
+.quick-actions-heading {
+    margin-bottom: 14px;
+}
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 10px;
+}
+
+.quick-action {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px;
+    border: 1px solid #2a2326;
+    border-radius: 7px;
+    background: #0d0d0d;
+}
+
+.quick-action:hover {
+    border-color: #70515b;
+    background: #141012;
+}
+
+.quick-action-icon {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: #1a1315;
+    border: 1px solid #35272c;
+    color: #d58b9d;
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.quick-action-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.quick-action-content strong {
+    color: #d8ced1;
+    font-size: 9px;
+}
+
+.quick-action-content small {
+    margin-top: 3px;
+    color: #75676c;
+    font-size: 7px;
+}
+
+.quick-action-arrow {
+    color: #604850;
+}
+
+
+/* ================================================================
+   DISCLAIMER
+   ================================================================ */
+
+.dashboard-disclaimer {
+    display: flex;
+    gap: 13px;
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 1px solid #32282b;
+    border-radius: 8px;
+    background: #100e0f;
+}
+
+.disclaimer-mark {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background: #1b1315;
+    color: #d58b9d;
+    font-size: 7px;
+    font-weight: 900;
+}
+
+.disclaimer-content strong {
+    color: #bfaab0;
+    font-size: 8px;
+    letter-spacing: .8px;
+}
+
+.disclaimer-content p {
+    margin-top: 5px;
+    color: #75676c;
+    font-size: 8px;
+    line-height: 1.65;
+}
+
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+
+@media (max-width:1100px) {
+
+    .dashboard-stat-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .dashboard-main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-chart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .metric-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .dashboard-pipeline {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+}
+
+
+@media (max-width:760px) {
+
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .dashboard-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .dashboard-action {
+        flex: 1;
+    }
+
+    .dashboard-status-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 11px 13px;
+    }
+
+    .dashboard-stat-grid,
+    .metric-grid,
+    .indicator-grid,
+    .dashboard-pipeline,
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .entropy-row {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .entropy-class {
+        text-align: left;
+    }
+
+}
+
+
+@media (max-width:480px) {
+
+    .dashboard-heading h1 {
+        font-size: 23px;
+    }
+
+    .dashboard-panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-stat-card,
+    .dashboard-panel-body,
+    .quick-actions-panel {
+        padding: 13px;
+    }
+
+    .dashboard-disclaimer {
+        flex-direction: column;
+    }
+
+    .chart-container {
+        height: 230px;
+    }
+
+    .entropy-list {
+        max-height: 260px;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ================================================================
+     PAGE HEADER
+     ================================================================ -->
+
+<section class="page-header dashboard-header">
+
+    <div class="dashboard-heading">
+
+        <div class="eyebrow">
+            FORENSIC OPERATIONS
+        </div>
+
+        <h1>
+            Analysis Dashboard
+        </h1>
+
+        <p>
+            Centralized overview of binary analysis activity,
+            extracted strings, forensic indicators, YARA detections
+            and heuristic risk assessments.
+        </p>
+
+    </div>
+
+    <div class="dashboard-header-actions">
+
+        <a
+            href="{{ url_for('index') }}"
+            class="dashboard-action primary"
+        >
+            + New Analysis
+        </a>
+
+        <a
+            href="{{ url_for('reports') }}"
+            class="dashboard-action secondary"
+        >
+            Reports
+        </a>
+
+        <button
+            type="button"
+            class="dashboard-action secondary"
+            onclick="window.location.reload()"
+        >
+            ↻ Refresh
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     DASHBOARD DATA PREPARATION
+     ================================================================ -->
+
+{% set analyses_list = recent_analyses|default([], true) %}
+
+{% if not analyses_list %}
+    {% set analyses_list = analyses|default([], true) %}
+{% endif %}
+
+{% if not analyses_list %}
+    {% set analyses_list = analysis_history|default([], true) %}
+{% endif %}
+
+{% if not analyses_list %}
+    {% set analyses_list = history|default([], true) %}
+{% endif %}
+
+
+{% set displayed_total = total_analyses|default(0, true)|int %}
+
+{% if displayed_total == 0 and analyses_list %}
+    {% set displayed_total = analyses_list|length %}
+{% endif %}
+
+
+{% set backend_risk = risk_distribution|default({}, true) %}
+
+{% set minimal_risk = backend_risk.get("minimal", 0)|int %}
+{% set low_risk = backend_risk.get("low", 0)|int %}
+{% set medium_risk = backend_risk.get("medium", 0)|int %}
+{% set high_risk = backend_risk.get("high", 0)|int %}
+{% set critical_risk = backend_risk.get("critical", 0)|int %}
+
+
+{% if
+    minimal_risk +
+    low_risk +
+    medium_risk +
+    high_risk +
+    critical_risk
+    == 0
+    and analyses_list
+%}
+
+    {% set ns = namespace(
+        minimal=0,
+        low=0,
+        medium=0,
+        high=0,
+        critical=0
+    ) %}
+
+    {% for item in analyses_list %}
+
+        {% set raw_level =
+            item.risk_level
+            |default(
+                item.risk
+                |default(
+                    item.risk_classification
+                    |default(
+                        item.risk_category
+                        |default("minimal", true),
+                        true
+                    ),
+                    true
+                ),
+                true
+            )
+            |string
+            |lower
+            |trim
+        %}
+
+        {% if raw_level in ["critical", "crit", "severe"] %}
+
+            {% set ns.critical = ns.critical + 1 %}
+
+        {% elif raw_level in ["high", "high-risk", "high_risk"] %}
+
+            {% set ns.high = ns.high + 1 %}
+
+        {% elif raw_level in ["medium", "moderate", "medium-risk", "medium_risk"] %}
+
+            {% set ns.medium = ns.medium + 1 %}
+
+        {% elif raw_level in ["low", "low-risk", "low_risk"] %}
+
+            {% set ns.low = ns.low + 1 %}
+
+        {% else %}
+
+            {% set ns.minimal = ns.minimal + 1 %}
+
+        {% endif %}
+
+    {% endfor %}
+
+    {% set minimal_risk = ns.minimal %}
+    {% set low_risk = ns.low %}
+    {% set medium_risk = ns.medium %}
+    {% set high_risk = ns.high %}
+    {% set critical_risk = ns.critical %}
+
+{% endif %}
+
+
+{% set risk_total =
+    minimal_risk +
+    low_risk +
+    medium_risk +
+    high_risk +
+    critical_risk
+%}
+
+
+{% set normalized_entropy_data =
+    entropy_data|default([], true)
+%}
+
+{% if not normalized_entropy_data %}
+    {% set normalized_entropy_data =
+        entropy_results|default([], true)
+    %}
+{% endif %}
+
+{% if not normalized_entropy_data %}
+    {% set normalized_entropy_data =
+        entropy_values|default([], true)
+    %}
+{% endif %}
+
+{% if not normalized_entropy_data %}
+    {% set normalized_entropy_data =
+        entropy|default([], true)
+    %}
+{% endif %}
+
+
+{% set entropy_history_available = false %}
+
+{% if not normalized_entropy_data and analyses_list %}
+
+    {% for analysis_item in analyses_list %}
+
+        {% set analysis_entropy =
+            analysis_item.entropy
+            |default(
+                analysis_item.entropy_value
+                |default(
+                    analysis_item.shannon_entropy
+                    |default(
+                        analysis_item.file_entropy
+                        |default(none, true),
+                        true
+                    ),
+                    true
+                ),
+                true
+            )
+        %}
+
+        {% if analysis_entropy is not none and analysis_entropy != "" %}
+            {% set entropy_history_available = true %}
+        {% endif %}
+
+    {% endfor %}
+
+{% endif %}
+
+
+<!-- ================================================================
+     ENGINE STATUS
+     ================================================================ -->
+
+<section class="dashboard-status-bar">
+
+    <div class="dashboard-status-left">
+
+        <span class="live-indicator"></span>
+
+        <span class="status-main">
+            FORENSIC ENGINE ONLINE
+        </span>
+
+        <span class="status-divider">
+            /
+        </span>
+
+        <span class="status-secondary">
+            Static analysis environment operational
+        </span>
+
+    </div>
+
+    <div class="dashboard-status-right">
+
+        <span>
+            MAX UPLOAD
+        </span>
+
+        <strong>
+            100 MB
+        </strong>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     PRIMARY STATISTICS
+     ================================================================ -->
+
+<section class="dashboard-stat-grid">
+
+    <article class="dashboard-stat-card">
+
+        <div class="stat-top-row">
+
+            <span class="dashboard-stat-label">
+                TOTAL ANALYSES
+            </span>
+
+            <span class="dashboard-stat-icon">
+                ◈
+            </span>
+
+        </div>
+
+        <div class="dashboard-stat-number">
+            {{ displayed_total }}
+        </div>
+
+        <div class="dashboard-stat-description">
+            Completed forensic investigations
+        </div>
+
+    </article>
+
+
+    <article class="dashboard-stat-card">
+
+        <div class="stat-top-row">
+
+            <span class="dashboard-stat-label">
+                STRINGS EXTRACTED
+            </span>
+
+            <span class="dashboard-stat-icon">
+                #
+            </span>
+
+        </div>
+
+        <div class="dashboard-stat-number">
+            {{ total_strings|default(0) }}
+        </div>
+
+        <div class="dashboard-stat-description">
+            Recovered printable artifacts
+        </div>
+
+    </article>
+
+
+    <article class="dashboard-stat-card">
+
+        <div class="stat-top-row">
+
+            <span class="dashboard-stat-label">
+                FORENSIC INDICATORS
+            </span>
+
+            <span class="dashboard-stat-icon">
+                !
+            </span>
+
+        </div>
+
+        <div class="dashboard-stat-number">
+            {{ total_indicators|default(0) }}
+        </div>
+
+        <div class="dashboard-stat-description">
+            Potential investigative artifacts
+        </div>
+
+    </article>
+
+
+    <article class="dashboard-stat-card">
+
+        <div class="stat-top-row">
+
+            <span class="dashboard-stat-label">
+                YARA MATCHES
+            </span>
+
+            <span class="dashboard-stat-icon">
+                Y
+            </span>
+
+        </div>
+
+        <div class="dashboard-stat-number">
+            {{ total_yara_matches|default(0) }}
+        </div>
+
+        <div class="dashboard-stat-description">
+            Signature rule detections
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- ================================================================
+     CHART VISUALIZATION
+     ================================================================ -->
+
+<section class="dashboard-chart-grid">
+
+    <article class="dashboard-panel chart-panel">
+
+        <div class="dashboard-panel-header">
+
+            <div>
+
+                <div class="panel-eyebrow">
+                    VISUAL ANALYTICS
+                </div>
+
+                <h2>
+                    Risk Distribution
+                </h2>
+
+                <p>
+                    Visual breakdown of analyzed files by risk level.
+                </p>
+
+            </div>
+
+            <span class="panel-badge">
+                PIE CHART
+            </span>
+
+        </div>
+
+        <div class="dashboard-chart-body">
+
+            <div class="chart-container">
+                <canvas id="riskChart"></canvas>
+            </div>
+
+        </div>
+
+    </article>
+
+
+    <article class="dashboard-panel chart-panel">
+
+        <div class="dashboard-panel-header">
+
+            <div>
+
+                <div class="panel-eyebrow">
+                    FORENSIC TELEMETRY
+                </div>
+
+                <h2>
+                    Analysis Metrics
+                </h2>
+
+                <p>
+                    Comparison of extracted forensic artifacts.
+                </p>
+
+            </div>
+
+            <span class="panel-badge">
+                BAR CHART
+            </span>
+
+        </div>
+
+        <div class="dashboard-chart-body">
+
+            <div class="chart-container">
+                <canvas id="metricsChart"></canvas>
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- ================================================================
+     RECENT ANALYSES + THREAT OVERVIEW
+     ================================================================ -->
+
+<section class="dashboard-main-grid">
+
+    <article class="dashboard-panel recent-panel">
+
+        <div class="dashboard-panel-header">
+
+            <div>
+
+                <div class="panel-eyebrow">
+                    ACTIVITY
+                </div>
+
+                <h2>
+                    Recent Analyses
+                </h2>
+
+                <p>
+                    Latest forensic investigations processed by the engine.
+                </p>
+
+            </div>
+
+            <span class="panel-badge">
+                {{ displayed_total }} ANALYSES
+            </span>
+
+        </div>
+
+        <div class="dashboard-panel-body">
+
+            {% if analyses_list %}
+
+            <div class="analysis-table-wrapper">
+
+                <table class="analysis-table">
+
+                    <thead>
+                        <tr>
+                            <th>ANALYSIS</th>
+                            <th>FILE</th>
+                            <th>STRINGS</th>
+                            <th>IOC</th>
+                            <th>YARA</th>
+                            <th>RISK</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for item in analyses_list %}
+
+                        <tr>
+
+                            <td>
+                                <span class="analysis-id">
+                                    {{
+                                        item.id
+                                        |default(
+                                            item.analysis_id
+                                            |default(loop.index, true),
+                                            true
+                                        )
+                                    }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                {% set display_filename =
+                                    item.filename
+                                    |default(
+                                        item.file_name
+                                        |default(
+                                            item.name
+                                            |default("Unknown", true),
+                                            true
+                                        ),
+                                        true
+                                    )
+                                %}
+
+                                <span
+                                    class="analysis-filename"
+                                    title="{{ display_filename }}"
+                                >
+                                    {{ display_filename }}
+                                </span>
+
+                            </td>
+
+                            <td>
+                                <span class="table-number">
+                                    {{
+                                        item.strings
+                                        |default(
+                                            item.string_count
+                                            |default(
+                                                item.total_strings
+                                                |default(0, true),
+                                                true
+                                            ),
+                                            true
+                                        )
+                                    }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="table-number">
+                                    {{
+                                        item.indicators
+                                        |default(
+                                            item.ioc_count
+                                            |default(
+                                                item.total_indicators
+                                                |default(0, true),
+                                                true
+                                            ),
+                                            true
+                                        )
+                                    }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="table-number">
+                                    {{
+                                        item.yara
+                                        |default(
+                                            item.yara_matches
+                                            |default(
+                                                item.yara_count
+                                                |default(0, true),
+                                                true
+                                            ),
+                                            true
+                                        )
+                                    }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                {% set level =
+                                    item.risk_level
+                                    |default(
+                                        item.risk
+                                        |default(
+                                            item.risk_classification
+                                            |default(
+                                                item.risk_category
+                                                |default(
+                                                    "minimal",
+                                                    true
+                                                ),
+                                                true
+                                            ),
+                                            true
+                                        ),
+                                        true
+                                    )
+                                    |string
+                                    |lower
+                                    |trim
+                                %}
+
+                                {% if level in ["critical", "crit", "severe"] %}
+                                    {% set level = "critical" %}
+                                {% elif level in ["high", "high-risk", "high_risk"] %}
+                                    {% set level = "high" %}
+                                {% elif level in ["medium", "moderate", "medium-risk", "medium_risk"] %}
+                                    {% set level = "medium" %}
+                                {% elif level in ["low", "low-risk", "low_risk"] %}
+                                    {% set level = "low" %}
+                                {% else %}
+                                    {% set level = "minimal" %}
+                                {% endif %}
+
+                                <span class="risk-badge {{ level }}">
+                                    {{ level|upper }}
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="dashboard-empty-state">
+
+                <div class="empty-symbol">
+                    ◇
+                </div>
+
+                <h3>
+                    No Analysis History
+                </h3>
+
+                <p>
+                    No analysis records were supplied to the dashboard.
+                    Complete an analysis and refresh the dashboard.
+                </p>
+
+                <a
+                    href="{{ url_for('index') }}"
+                    class="empty-action"
+                >
+                    Start Analysis
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </article>
+
+
+    <article class="dashboard-panel risk-panel">
+
+        <div class="dashboard-panel-header">
+
+            <div>
+
+                <div class="panel-eyebrow">
+                    THREAT OVERVIEW
+                </div>
+
+                <h2>
+                    Risk Distribution
+                </h2>
+
+                <p>
+                    Investigative severity across analyzed files.
+                </p>
+
+            </div>
+
+            <span class="panel-badge">
+                {{ risk_total }} CLASSIFIED
+            </span>
+
+        </div>
+
+        <div class="dashboard-panel-body">
+
+            <div class="risk-row">
+
+                <div class="risk-row-label">
+                    <span>Minimal</span>
+                    <strong>{{ minimal_risk }}</strong>
+                </div>
+
+                <div class="risk-progress">
+                    <div
+                        class="risk-progress-fill minimal-fill"
+                        data-width="{{
+                            (
+                                minimal_risk / displayed_total * 100
+                            )|round(1)
+                            if displayed_total > 0
+                            else 0
+                        }}%"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <div class="risk-row">
+
+                <div class="risk-row-label">
+                    <span>Low</span>
+                    <strong>{{ low_risk }}</strong>
+                </div>
+
+                <div class="risk-progress">
+                    <div
+                        class="risk-progress-fill low-fill"
+                        data-width="{{
+                            (
+                                low_risk / displayed_total * 100
+                            )|round(1)
+                            if displayed_total > 0
+                            else 0
+                        }}%"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <div class="risk-row">
+
+                <div class="risk-row-label">
+                    <span>Medium</span>
+                    <strong>{{ medium_risk }}</strong>
+                </div>
+
+                <div class="risk-progress">
+                    <div
+                        class="risk-progress-fill medium-fill"
+                        data-width="{{
+                            (
+                                medium_risk / displayed_total * 100
+                            )|round(1)
+                            if displayed_total > 0
+                            else 0
+                        }}%"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <div class="risk-row">
+
+                <div class="risk-row-label">
+                    <span>High</span>
+                    <strong>{{ high_risk }}</strong>
+                </div>
+
+                <div class="risk-progress">
+                    <div
+                        class="risk-progress-fill high-fill"
+                        data-width="{{
+                            (
+                                high_risk / displayed_total * 100
+                            )|round(1)
+                            if displayed_total > 0
+                            else 0
+                        }}%"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <div class="risk-row">
+
+                <div class="risk-row-label">
+                    <span>Critical</span>
+                    <strong>{{ critical_risk }}</strong>
+                </div>
+
+                <div class="risk-progress">
+                    <div
+                        class="risk-progress-fill critical-fill"
+                        data-width="{{
+                            (
+                                critical_risk / displayed_total * 100
+                            )|round(1)
+                            if displayed_total > 0
+                            else 0
+                        }}%"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <div class="risk-methodology">
+
+                <div class="methodology-label">
+                    SCORING MODEL
+                </div>
+
+                <p>
+                    Risk classification is generated from forensic
+                    indicators, YARA matches and analysis heuristics.
+                    It is an investigative aid and not a definitive
+                    malware verdict.
+                </p>
+
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- ================================================================
+     FORENSIC METRICS
+     ================================================================ -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+
+        <div>
+
+            <div class="panel-eyebrow">
+                FORENSIC TELEMETRY
+            </div>
+
+            <h2>
+                Investigation Metrics
+            </h2>
+
+        </div>
+
+        <span class="section-note">
+            Aggregated from generated reports
+        </span>
+
+    </div>
+
+
+    <div class="metric-grid">
+
+        <article class="metric-card">
+
+            <div class="metric-icon">
+                #
+            </div>
+
+            <div class="metric-content">
+
+                <span class="metric-label">
+                    STRING VOLUME
+                </span>
+
+                <strong class="metric-value">
+                    {{ total_strings|default(0) }}
+                </strong>
+
+                <span class="metric-description">
+                    Recovered printable artifacts
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <article class="metric-card">
+
+            <div class="metric-icon">
+                !
+            </div>
+
+            <div class="metric-content">
+
+                <span class="metric-label">
+                    IOC VOLUME
+                </span>
+
+                <strong class="metric-value">
+                    {{ total_indicators|default(0) }}
+                </strong>
+
+                <span class="metric-description">
+                    Potential forensic indicators
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <article class="metric-card">
+
+            <div class="metric-icon">
+                Y
+            </div>
+
+            <div class="metric-content">
+
+                <span class="metric-label">
+                    SIGNATURE MATCHES
+                </span>
+
+                <strong class="metric-value">
+                    {{ total_yara_matches|default(0) }}
+                </strong>
+
+                <span class="metric-description">
+                    YARA rules triggered
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <article class="metric-card">
+
+            <div class="metric-icon">
+                R
+            </div>
+
+            <div class="metric-content">
+
+                <span class="metric-label">
+                    AVERAGE RISK
+                </span>
+
+                <strong class="metric-value">
+                    {{ average_risk|default(0) }}
+                </strong>
+
+                <span class="metric-description">
+                    Average heuristic risk score
+                </span>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     INDICATOR DISTRIBUTION
+     ================================================================ -->
+
+<section class="dashboard-panel indicator-panel">
+
+    <div class="dashboard-panel-header">
+
+        <div>
+
+            <div class="panel-eyebrow">
+                INDICATOR INTELLIGENCE
+            </div>
+
+            <h2>
+                Detected Artifact Categories
+            </h2>
+
+            <p>
+                Distribution of forensic artifacts identified across
+                available analysis reports.
+            </p>
+
+        </div>
+
+        <span class="panel-badge">
+            STATIC ANALYSIS
+        </span>
+
+    </div>
+
+
+    <div class="dashboard-panel-body">
+
+        {% if categories %}
+
+        <div class="indicator-grid">
+
+            {% for category in categories %}
+
+                {% set count =
+                    counts[loop.index0]
+                    if loop.index0 < counts|length
+                    else 0
+                %}
+
+                <div class="indicator-card">
+
+                    <div class="indicator-card-top">
+
+                        <span class="indicator-category">
+                            {{ category }}
+                        </span>
+
+                        <span class="indicator-count">
+                            {{ count }}
+                        </span>
+
+                    </div>
+
+                    <div class="indicator-bar">
+
+                        {% set maximum =
+                            counts|max
+                            if counts
+                            else 0
+                        %}
+
+                        <div
+                            class="indicator-bar-fill"
+                            data-width="{{
+                                (
+                                    count / maximum * 100
+                                )|round(1)
+                                if maximum > 0
+                                else 0
+                            }}%"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="dashboard-empty-state compact">
+
+            <div class="empty-symbol">
+                ◇
+            </div>
+
+            <p>
+                No indicator telemetry is currently available.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     ENTROPY
+     ================================================================ -->
+
+<section class="dashboard-panel entropy-panel">
+
+    <div class="dashboard-panel-header">
+
+        <div>
+
+            <div class="panel-eyebrow">
+                BINARY CHARACTERISTICS
+            </div>
+
+            <h2>
+                File Entropy Overview
+            </h2>
+
+            <p>
+                Shannon entropy values observed during static analysis.
+            </p>
+
+        </div>
+
+        <span class="panel-badge">
+            0 — 8 SCALE
+        </span>
+
+    </div>
+
+
+    <div class="dashboard-panel-body">
+
+        {% if normalized_entropy_data %}
+
+        <div class="entropy-list">
+
+            {% for item in normalized_entropy_data %}
+
+                {% set entropy_value =
+                    item.entropy
+                    |default(
+                        item.entropy_value
+                        |default(
+                            item.shannon_entropy
+                            |default(
+                                item.file_entropy
+                                |default(0, true),
+                                true
+                            ),
+                            true
+                        ),
+                        true
+                    )
+                %}
+
+                {% set entropy = entropy_value|float %}
+
+                {% set entropy_filename =
+                    item.filename
+                    |default(
+                        item.file_name
+                        |default(
+                            item.name
+                            |default(
+                                item.filename_display
+                                |default("Unknown", true),
+                                true
+                            ),
+                            true
+                        ),
+                        true
+                    )
+                %}
+
+                <div class="entropy-row">
+
+                    <div class="entropy-file">
+
+                        <span
+                            class="entropy-file-name"
+                            title="{{ entropy_filename }}"
+                        >
+                            {{ entropy_filename }}
+                        </span>
+
+                        <span class="entropy-value">
+                            {{ "%.4f"|format(entropy) }}
+                        </span>
+
+                    </div>
+
+                    <div class="entropy-track">
+
+                        <div
+                            class="entropy-fill"
+                            data-width="{{
+                                (
+                                    [entropy, 8]|min
+                                    / 8 * 100
+                                )|round(1)
+                            }}%"
+                        ></div>
+
+                    </div>
+
+                    <span class="entropy-class">
+
+                        {% if entropy >= 7.2 %}
+                            HIGH
+                        {% elif entropy >= 6.0 %}
+                            ELEVATED
+                        {% elif entropy >= 4.0 %}
+                            NORMAL
+                        {% else %}
+                            LOW
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% elif entropy_history_available and analyses_list %}
+
+        <div class="entropy-list">
+
+            {% for item in analyses_list %}
+
+                {% set entropy_value =
+                    item.entropy
+                    |default(
+                        item.entropy_value
+                        |default(
+                            item.shannon_entropy
+                            |default(
+                                item.file_entropy
+                                |default(none, true),
+                                true
+                            ),
+                            true
+                        ),
+                        true
+                    )
+                %}
+
+                {% if entropy_value is not none and entropy_value != "" %}
+
+                    {% set entropy = entropy_value|float %}
+
+                    {% set entropy_filename =
+                        item.filename
+                        |default(
+                            item.file_name
+                            |default(
+                                item.name
+                                |default("Unknown", true),
+                                true
+                            ),
+                            true
+                        )
+                    %}
+
+                    <div class="entropy-row">
+
+                        <div class="entropy-file">
+
+                            <span
+                                class="entropy-file-name"
+                                title="{{ entropy_filename }}"
+                            >
+                                {{ entropy_filename }}
+                            </span>
+
+                            <span class="entropy-value">
+                                {{ "%.4f"|format(entropy) }}
+                            </span>
+
+                        </div>
+
+                        <div class="entropy-track">
+
+                            <div
+                                class="entropy-fill"
+                                data-width="{{
+                                    (
+                                        [entropy, 8]|min
+                                        / 8 * 100
+                                    )|round(1)
+                                }}%"
+                            ></div>
+
+                        </div>
+
+                        <span class="entropy-class">
+
+                            {% if entropy >= 7.2 %}
+                                HIGH
+                            {% elif entropy >= 6.0 %}
+                                ELEVATED
+                            {% elif entropy >= 4.0 %}
+                                NORMAL
+                            {% else %}
+                                LOW
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+
+        {% else %}
+
+        <div class="dashboard-empty-state compact">
+
+            <div class="empty-symbol">
+                ∿
+            </div>
+
+            <h3>
+                No Entropy Data
+            </h3>
+
+            <p>
+                Analyze a binary to populate entropy telemetry.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     FORENSIC PIPELINE
+     ================================================================ -->
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+
+        <div>
+
+            <div class="panel-eyebrow">
+                ENGINE ARCHITECTURE
+            </div>
+
+            <h2>
+                Forensic Processing Pipeline
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="dashboard-pipeline">
+
+        {% set pipeline = [
+
+            (
+                "01",
+                "Evidence Intake",
+                "Secure upload and filename normalization"
+            ),
+
+            (
+                "02",
+                "Metadata Extraction",
+                "Size, timestamps and cryptographic hashes"
+            ),
+
+            (
+                "03",
+                "String Recovery",
+                "ASCII and Unicode artifact extraction"
+            ),
+
+            (
+                "04",
+                "Indicator Detection",
+                "URLs, IPs, paths, emails and commands"
+            ),
+
+            (
+                "05",
+                "YARA Inspection",
+                "Rule-based signature matching"
+            ),
+
+            (
+                "06",
+                "Risk Assessment",
+                "Heuristic investigative scoring"
+            )
+
+        ] %}
+
+
+        {% for step in pipeline %}
+
+        <div class="dashboard-pipeline-step">
+
+            <div class="pipeline-step-number">
+                {{ step[0] }}
+            </div>
+
+            <div class="pipeline-step-content">
+
+                <strong>
+                    {{ step[1] }}
+                </strong>
+
+                <span>
+                    {{ step[2] }}
+                </span>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     QUICK ACTIONS
+     ================================================================ -->
+
+<section class="quick-actions-panel">
+
+    <div class="quick-actions-heading">
+
+        <div class="panel-eyebrow">
+            OPERATIONS
+        </div>
+
+        <h2>
+            Quick Actions
+        </h2>
+
+    </div>
+
+
+    <div class="quick-actions-grid">
+
+        <a
+            href="{{ url_for('index') }}"
+            class="quick-action"
+        >
+
+            <span class="quick-action-icon">
+                +
+            </span>
+
+            <span class="quick-action-content">
+
+                <strong>
+                    Analyze Evidence
+                </strong>
+
+                <small>
+                    Submit a new binary for investigation
+                </small>
+
+            </span>
+
+            <span class="quick-action-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <a
+            href="{{ url_for('reports') }}"
+            class="quick-action"
+        >
+
+            <span class="quick-action-icon">
+                ◈
+            </span>
+
+            <span class="quick-action-content">
+
+                <strong>
+                    Reports
+                </strong>
+
+                <small>
+                    View generated forensic reports
+                </small>
+
+            </span>
+
+            <span class="quick-action-arrow">
+                →
+            </span>
+
+        </a>
+
+
+        <a
+            href="{{ url_for('api_info') }}"
+            class="quick-action"
+        >
+
+            <span class="quick-action-icon">
+                &lt;/&gt;
+            </span>
+
+            <span class="quick-action-content">
+
+                <strong>
+                    API Information
+                </strong>
+
+                <small>
+                    Inspect available service endpoints
+                </small>
+
+            </span>
+
+            <span class="quick-action-arrow">
+                →
+            </span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     DISCLAIMER
+     ================================================================ -->
+
+<section class="dashboard-disclaimer">
+
+    <div class="disclaimer-mark">
+        GG
+    </div>
+
+    <div class="disclaimer-content">
+
+        <strong>
+            INVESTIGATIVE USE NOTICE
+        </strong>
+
+        <p>
+            String Forensics performs static analysis of uploaded evidence.
+            Extracted strings, indicators, entropy measurements and YARA
+            matches are analytical observations. The heuristic risk score
+            should not be interpreted as a definitive malware classification.
+            Analysts should validate findings using additional forensic
+            evidence and appropriate tooling.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ================================================================
+     CHART.JS
+     ================================================================ -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<!-- ================================================================
+     DASHBOARD JAVASCRIPT
+     ================================================================ -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        /*
+         * IMPORTANT:
+         * No opacity/transform entrance animation is applied here.
+         * This prevents the dashboard from flashing or appearing late.
+         */
+
+
+        const progressBars =
+            document.querySelectorAll(
+                ".risk-progress-fill, " +
+                ".indicator-bar-fill, " +
+                ".entropy-fill"
+            );
+
+
+        progressBars.forEach(
+            function (bar) {
+
+                const width =
+                    bar.dataset.width || "0%";
+
+                bar.style.width =
+                    width;
+
+            }
+        );
+
+
+        const riskChartElement =
+            document.getElementById(
+                "riskChart"
+            );
+
+
+        if (
+            riskChartElement &&
+            typeof Chart !== "undefined"
+        ) {
+
+            new Chart(
+                riskChartElement,
+                {
+
+                    type: "pie",
+
+                    data: {
+
+                        labels: [
+                            "Minimal",
+                            "Low",
+                            "Medium",
+                            "High",
+                            "Critical"
+                        ],
+
+                        datasets: [
+
+                            {
+
+                                data: [
+                                    {{ minimal_risk|int }},
+                                    {{ low_risk|int }},
+                                    {{ medium_risk|int }},
+                                    {{ high_risk|int }},
+                                    {{ critical_risk|int }}
+                                ],
+
+                                backgroundColor: [
+                                    "#8cae98",
+                                    "#b1ad82",
+                                    "#c4a067",
+                                    "#c47d8b",
+                                    "#df7082"
+                                ],
+
+                                borderColor: "#111",
+
+                                borderWidth: 2,
+
+                                hoverOffset: 5
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        animation: {
+
+                            animateRotate: true,
+
+                            animateScale: true,
+
+                            duration: 800
+
+                        },
+
+                        plugins: {
+
+                            legend: {
+
+                                display: true,
+
+                                position: "bottom",
+
+                                labels: {
+
+                                    color: "#b9aab0",
+
+                                    font: {
+                                        size: 9
+                                    },
+
+                                    padding: 14,
+
+                                    usePointStyle: true,
+
+                                    pointStyle: "circle"
+
+                                }
+
+                            },
+
+                            tooltip: {
+
+                                enabled: true,
+
+                                backgroundColor: "#111",
+
+                                borderColor: "#3a2b30",
+
+                                borderWidth: 1,
+
+                                titleColor: "#eee5e8",
+
+                                bodyColor: "#b9aab0",
+
+                                padding: 10,
+
+                                callbacks: {
+
+                                    label: function(context) {
+
+                                        const value =
+                                            Number(
+                                                context.raw || 0
+                                            );
+
+                                        const dataset =
+                                            context.dataset.data;
+
+                                        const total =
+                                            dataset.reduce(
+                                                function(sum, item) {
+                                                    return (
+                                                        sum +
+                                                        Number(item || 0)
+                                                    );
+                                                },
+                                                0
+                                            );
+
+                                        const percentage =
+                                            total > 0
+                                                ? (
+                                                    value /
+                                                    total *
+                                                    100
+                                                ).toFixed(1)
+                                                : "0.0";
+
+                                        return (
+                                            " " +
+                                            context.label +
+                                            ": " +
+                                            value +
+                                            " (" +
+                                            percentage +
+                                            "%)"
+                                        );
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        const metricsChartElement =
+            document.getElementById(
+                "metricsChart"
+            );
+
+
+        if (
+            metricsChartElement &&
+            typeof Chart !== "undefined"
+        ) {
+
+            new Chart(
+                metricsChartElement,
+                {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: [
+                            "Strings",
+                            "IOC",
+                            "YARA"
+                        ],
+
+                        datasets: [
+
+                            {
+
+                                label:
+                                    "Detected Artifacts",
+
+                                data: [
+
+                                    {{ total_strings|default(0)|int }},
+
+                                    {{ total_indicators|default(0)|int }},
+
+                                    {{ total_yara_matches|default(0)|int }}
+
+                                ],
+
+                                borderWidth: 1,
+
+                                borderRadius: 5,
+
+                                borderSkipped: false
+
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltip: {
+
+                                backgroundColor:
+                                    "#111",
+
+                                borderColor:
+                                    "#3a2b30",
+
+                                borderWidth: 1,
+
+                                titleColor:
+                                    "#eee5e8",
+
+                                bodyColor:
+                                    "#b9aab0",
+
+                                padding: 10
+
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                ticks: {
+
+                                    color:
+                                        "#75676c",
+
+                                    font: {
+                                        size: 9
+                                    }
+
+                                },
+
+                                grid: {
+                                    display: false
+                                }
+
+                            },
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+
+                                    color:
+                                        "#75676c",
+
+                                    font: {
+                                        size: 8
+                                    },
+
+                                    precision: 0
+
+                                },
+
+                                grid: {
+
+                                    color:
+                                        "#252022"
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+            );
+
+        }
+
+    }
+);
+
+</script>
+
+{% endblock %}

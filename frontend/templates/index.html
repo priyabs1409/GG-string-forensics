@@ -1,0 +1,1763 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="analyzer-page">
+
+    <!-- ================================================================
+         PAGE HEADER
+    ================================================================= -->
+
+    <section class="page-header analyzer-header">
+
+        <div>
+
+            <div class="eyebrow">
+                DIGITAL FORENSICS
+            </div>
+
+            <h1>
+                String Forensics
+            </h1>
+
+            <p>
+                Analyze binary and regular-file evidence, extract
+                forensic strings, detect indicators, scan YARA
+                signatures, and calculate heuristic risk.
+            </p>
+
+        </div>
+
+        <div class="page-header-action">
+
+            <span class="badge badge-pink">
+                STATIC ANALYSIS
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================================
+         ANALYZER CONSOLE
+    ================================================================= -->
+
+    <section class="card analyzer-console">
+
+        <div class="card-header analyzer-console-header">
+
+            <div>
+
+                <div class="card-title">
+                    Evidence Analyzer
+                </div>
+
+                <div class="card-description">
+                    Upload any regular file for non-executing forensic analysis.
+                </div>
+
+            </div>
+
+            <div class="analyzer-status">
+
+                <span class="status-dot"></span>
+
+                <span>
+                    ENGINE READY
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="card-body analyzer-console-body">
+
+            <form
+                id="analysisForm"
+                class="analysis-form"
+                action="{{ url_for('analyze') }}"
+                method="POST"
+                enctype="multipart/form-data"
+                novalidate
+            >
+
+                <!-- ====================================================
+                     DROPZONE
+                ===================================================== -->
+
+                <div
+                    class="evidence-dropzone"
+                    id="evidenceDropzone"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Choose any evidence file"
+                >
+
+                    <input
+                        type="file"
+                        id="evidenceFile"
+                        name="file"
+                        class="evidence-file-input"
+                        required
+                        aria-label="Evidence file"
+                    >
+
+
+                    <div class="dropzone-content">
+
+                        <div class="dropzone-icon">
+                            ◈
+                        </div>
+
+                        <div class="dropzone-title">
+                            Choose Evidence File
+                        </div>
+
+                        <div class="dropzone-description">
+                            Select any regular file for static forensic analysis
+                        </div>
+
+                        <div class="dropzone-supported">
+                            ANY FILE • MAX {{ settings.max_upload_mb | default(100) }} MB
+                        </div>
+
+                        <div
+                            class="selected-file"
+                            id="selectedFile"
+                        >
+                            No file selected
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================================
+                     FILE INFORMATION
+                ===================================================== -->
+
+                <div
+                    class="file-information"
+                    id="fileInformation"
+                    hidden
+                >
+
+                    <div class="file-information-row">
+
+                        <span class="file-information-label">
+                            NAME
+                        </span>
+
+                        <span
+                            class="file-information-value"
+                            id="fileName"
+                        >
+                            —
+                        </span>
+
+                    </div>
+
+                    <div class="file-information-row">
+
+                        <span class="file-information-label">
+                            TYPE
+                        </span>
+
+                        <span
+                            class="file-information-value"
+                            id="fileType"
+                        >
+                            —
+                        </span>
+
+                    </div>
+
+                    <div class="file-information-row">
+
+                        <span class="file-information-label">
+                            SIZE
+                        </span>
+
+                        <span
+                            class="file-information-value"
+                            id="fileSize"
+                        >
+                            —
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================================
+                     ANALYZE BUTTON
+                ===================================================== -->
+
+                <div class="analysis-action">
+
+                    <button
+                        type="submit"
+                        class="analyze-button"
+                        id="analyzeButton"
+                    >
+
+                        <span class="analyze-button-icon">
+                            ◇
+                        </span>
+
+                        <span class="analyze-button-label">
+                            Analyze Evidence
+                        </span>
+
+                        <span class="analyze-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+                    <div class="analysis-note">
+                        Evidence is analyzed without executing the uploaded file.
+                    </div>
+
+                    <div
+                        id="analysisStatus"
+                        class="analysis-status"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    ></div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================================
+         CAPABILITIES
+    ================================================================= -->
+
+    <section class="analysis-capabilities">
+
+        <div class="capability-card">
+
+            <span class="capability-number">
+                01
+            </span>
+
+            <strong>
+                File Metadata
+            </strong>
+
+            <span>
+                Hashes, size, timestamps and entropy.
+            </span>
+
+        </div>
+
+
+        <div class="capability-card">
+
+            <span class="capability-number">
+                02
+            </span>
+
+            <strong>
+                String Extraction
+            </strong>
+
+            <span>
+                ASCII, UTF-16 and UTF-8 string recovery.
+            </span>
+
+        </div>
+
+
+        <div class="capability-card">
+
+            <span class="capability-number">
+                03
+            </span>
+
+            <strong>
+                IOC Detection
+            </strong>
+
+            <span>
+                URLs, IPs, emails, paths and commands.
+            </span>
+
+        </div>
+
+
+        <div class="capability-card">
+
+            <span class="capability-number">
+                04
+            </span>
+
+            <strong>
+                YARA Scan
+            </strong>
+
+            <span>
+                Signature-based rule matching.
+            </span>
+
+        </div>
+
+
+        <div class="capability-card">
+
+            <span class="capability-number">
+                05
+            </span>
+
+            <strong>
+                Risk Assessment
+            </strong>
+
+            <span>
+                Heuristic scoring and forensic summary.
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================================
+         WORKFLOW
+    ================================================================= -->
+
+    <section class="card workflow-card">
+
+        <div class="card-header">
+
+            <div>
+
+                <div class="card-title">
+                    Forensic Workflow
+                </div>
+
+                <div class="card-description">
+                    Evidence moves through the analysis engine in sequence.
+                </div>
+
+            </div>
+
+            <span class="badge badge-pink">
+                AUTOMATED
+            </span>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="workflow">
+
+                <div class="workflow-stage">
+
+                    <div class="workflow-index">
+                        01
+                    </div>
+
+                    <div class="workflow-label">
+                        INGEST
+                    </div>
+
+                    <div class="workflow-text">
+                        Evidence
+                    </div>
+
+                </div>
+
+
+                <div class="workflow-connector">
+                    →
+                </div>
+
+
+                <div class="workflow-stage">
+
+                    <div class="workflow-index">
+                        02
+                    </div>
+
+                    <div class="workflow-label">
+                        EXTRACT
+                    </div>
+
+                    <div class="workflow-text">
+                        Strings
+                    </div>
+
+                </div>
+
+
+                <div class="workflow-connector">
+                    →
+                </div>
+
+
+                <div class="workflow-stage">
+
+                    <div class="workflow-index">
+                        03
+                    </div>
+
+                    <div class="workflow-label">
+                        DETECT
+                    </div>
+
+                    <div class="workflow-text">
+                        Indicators
+                    </div>
+
+                </div>
+
+
+                <div class="workflow-connector">
+                    →
+                </div>
+
+
+                <div class="workflow-stage">
+
+                    <div class="workflow-index">
+                        04
+                    </div>
+
+                    <div class="workflow-label">
+                        MATCH
+                    </div>
+
+                    <div class="workflow-text">
+                        YARA
+                    </div>
+
+                </div>
+
+
+                <div class="workflow-connector">
+                    →
+                </div>
+
+
+                <div class="workflow-stage">
+
+                    <div class="workflow-index">
+                        05
+                    </div>
+
+                    <div class="workflow-label">
+                        ASSESS
+                    </div>
+
+                    <div class="workflow-text">
+                        Risk
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================================
+         FOOTER NOTE
+    ================================================================= -->
+
+    <div class="analyzer-footer-note">
+
+        <span class="status-dot"></span>
+
+        <span>
+            Static analysis only — uploaded evidence is never executed.
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- ====================================================================
+     PAGE STYLES
+===================================================================== -->
+
+<style>
+
+.analyzer-page {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+
+/* ================================================================
+   HEADER
+================================================================ */
+
+.analyzer-header {
+    margin-bottom: 24px;
+}
+
+.analyzer-header h1 {
+    margin: 0;
+    color: #f5f5f5;
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    line-height: 1.05;
+}
+
+.analyzer-header p {
+    max-width: 680px;
+    margin-top: 10px;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ================================================================
+   CONSOLE
+================================================================ */
+
+.analyzer-console {
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.analyzer-console-header {
+    min-height: 76px;
+}
+
+.analyzer-console-body {
+    padding: 24px;
+}
+
+.analyzer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #777;
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+
+/* ================================================================
+   FORM
+================================================================ */
+
+.analysis-form {
+    width: 100%;
+}
+
+
+/* ================================================================
+   DROPZONE
+================================================================ */
+
+.evidence-dropzone {
+    position: relative;
+
+    width: 100%;
+    min-height: 260px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    border: 1px dashed rgba(255, 182, 193, 0.28);
+    border-radius: 10px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(255, 182, 193, 0.045),
+            transparent 55%
+        ),
+        #0b0b0b;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.evidence-dropzone::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 12px;
+
+    border: 1px solid rgba(255, 255, 255, 0.035);
+    border-radius: 7px;
+
+    pointer-events: none;
+}
+
+.evidence-dropzone:hover,
+.evidence-dropzone:focus-visible {
+    border-color: rgba(255, 182, 193, 0.55);
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(255, 182, 193, 0.07),
+            transparent 58%
+        ),
+        #0d0d0d;
+
+    outline: none;
+}
+
+.evidence-dropzone.drag-over {
+    border-color: #ffb6c1;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(255, 182, 193, 0.12),
+            transparent 60%
+        ),
+        #0e0e0e;
+
+    transform: scale(1.002);
+}
+
+
+/* ================================================================
+   FILE INPUT
+================================================================ */
+
+.evidence-file-input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+
+/* ================================================================
+   DROPZONE CONTENT
+================================================================ */
+
+.dropzone-content {
+    position: relative;
+
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 100%;
+
+    text-align: center;
+}
+
+.dropzone-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 16px;
+
+    border: 1px solid rgba(255, 182, 193, 0.35);
+    border-radius: 10px;
+
+    background: rgba(255, 182, 193, 0.055);
+
+    color: #ffb6c1;
+
+    font-size: 21px;
+}
+
+.dropzone-title {
+    color: #f2f2f2;
+
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.dropzone-description {
+    margin-top: 7px;
+
+    color: #777;
+
+    font-size: 10px;
+}
+
+.dropzone-supported {
+    margin-top: 13px;
+
+    color: #555;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 7px;
+    font-weight: 700;
+
+    letter-spacing: 0.8px;
+}
+
+.selected-file {
+    min-height: 17px;
+
+    max-width: 90%;
+
+    margin-top: 14px;
+
+    color: #ffb6c1;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 8px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.evidence-dropzone.has-file {
+    border-color: rgba(255, 182, 193, 0.5);
+}
+
+.evidence-dropzone.has-file .dropzone-icon {
+    background: rgba(255, 182, 193, 0.1);
+
+    border-color: rgba(255, 182, 193, 0.5);
+}
+
+
+/* ================================================================
+   FILE INFORMATION
+================================================================ */
+
+.file-information {
+    margin-top: 12px;
+
+    padding: 12px 14px;
+
+    border: 1px solid rgba(255, 255, 255, 0.055);
+    border-radius: 7px;
+
+    background: #090909;
+}
+
+.file-information-row {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 16px;
+
+    padding: 5px 0;
+}
+
+.file-information-label {
+    flex: 0 0 70px;
+
+    color: #4f4f4f;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 7px;
+    font-weight: 800;
+
+    letter-spacing: 0.7px;
+}
+
+.file-information-value {
+    min-width: 0;
+
+    color: #aaa;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 8px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ================================================================
+   ANALYZE BUTTON
+================================================================ */
+
+.analysis-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin-top: 22px;
+}
+
+.analyze-button {
+    min-width: 210px;
+    min-height: 44px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    border: 1px solid rgba(255, 182, 193, 0.45);
+    border-radius: 7px;
+
+    background: #ffb6c1;
+    color: #090909;
+
+    font-size: 9px;
+    font-weight: 850;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+.analyze-button:hover {
+    transform: translateY(-2px);
+
+    background: #ffc4cd;
+
+    box-shadow:
+        0 12px 30px rgba(255, 182, 193, 0.13);
+}
+
+.analyze-button:active {
+    transform: translateY(0);
+}
+
+.analyze-button:disabled {
+    opacity: 0.55;
+
+    cursor: wait;
+
+    transform: none;
+}
+
+.analyze-button-icon {
+    font-size: 12px;
+}
+
+.analyze-arrow {
+    font-size: 14px;
+}
+
+.analysis-note {
+    margin-top: 9px;
+
+    color: #505050;
+
+    font-size: 7px;
+}
+
+
+/* ================================================================
+   CAPABILITIES
+================================================================ */
+
+.analysis-capabilities {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+
+    gap: 10px;
+
+    margin-bottom: 22px;
+}
+
+.capability-card {
+    min-width: 0;
+    min-height: 115px;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+
+    border: 1px solid rgba(255, 255, 255, 0.065);
+    border-radius: 8px;
+
+    background: #0b0b0b;
+
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.capability-card:hover {
+    transform: translateY(-2px);
+
+    border-color: rgba(255, 182, 193, 0.2);
+}
+
+.capability-number {
+    color: #ffb6c1;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.capability-card strong {
+    margin-top: auto;
+
+    color: #ddd;
+
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.capability-card > span:last-child {
+    margin-top: 5px;
+
+    color: #666;
+
+    font-size: 7px;
+    line-height: 1.55;
+}
+
+
+/* ================================================================
+   WORKFLOW
+================================================================ */
+
+.workflow-card {
+    overflow: hidden;
+
+    margin-bottom: 0;
+}
+
+.workflow {
+    display: flex;
+
+    align-items: stretch;
+
+    width: 100%;
+}
+
+.workflow-stage {
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 17px;
+
+    border: 1px solid rgba(255, 255, 255, 0.065);
+    border-radius: 8px;
+
+    background: #0b0b0b;
+}
+
+.workflow-index {
+    color: #ffb6c1;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.workflow-label {
+    margin-top: 15px;
+
+    color: #aaa;
+
+    font-size: 7px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+}
+
+.workflow-text {
+    margin-top: 5px;
+
+    color: #eee;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.workflow-connector {
+    flex: 0 0 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #ffb6c1;
+
+    font-size: 14px;
+
+    opacity: 0.7;
+}
+
+
+/* ================================================================
+   FOOTER
+================================================================ */
+
+.analyzer-footer-note {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 18px 0 6px;
+
+    color: #4f4f4f;
+
+    font-size: 7px;
+}
+
+
+/* ================================================================
+   ANALYZING STATE
+================================================================ */
+
+.analyzing .analyze-button {
+    pointer-events: none;
+
+    opacity: 0.7;
+}
+
+.analyzing .analyze-button-icon {
+    animation:
+        analyzerPulse
+        1s
+        ease-in-out
+        infinite;
+}
+
+@keyframes analyzerPulse {
+
+    0%,
+    100% {
+        opacity: 0.45;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+}
+
+
+/* ================================================================
+   RESPONSIVE
+================================================================ */
+
+@media (max-width: 1100px) {
+
+    .analysis-capabilities {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .workflow {
+        flex-wrap: wrap;
+
+        gap: 10px;
+    }
+
+    .workflow-stage {
+        flex: 1 1 150px;
+    }
+
+    .workflow-connector {
+        display: none;
+    }
+
+}
+
+
+@media (max-width: 800px) {
+
+    .analysis-capabilities {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .analyzer-console-body {
+        padding: 16px;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .analysis-capabilities {
+        grid-template-columns: 1fr;
+    }
+
+    .workflow {
+        display: grid;
+
+        grid-template-columns:
+            1fr 1fr;
+    }
+
+    .workflow-stage {
+        width: auto;
+    }
+
+    .evidence-dropzone {
+        min-height: 230px;
+    }
+
+    .analyzer-header h1 {
+        font-size: 30px;
+    }
+
+    .page-header-action {
+        display: none;
+    }
+
+}
+
+</style>
+
+
+<!-- ====================================================================
+     JAVASCRIPT
+===================================================================== -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+
+    /* ================================================================
+       MAXIMUM UPLOAD SIZE
+    ================================================================ */
+
+    const MAX_UPLOAD_MB =
+        {{ settings.max_upload_mb | default(100) | int }};
+
+    const MAX_UPLOAD_BYTES =
+        MAX_UPLOAD_MB * 1024 * 1024;
+
+
+    /* ================================================================
+       ELEMENTS
+    ================================================================ */
+
+    const form =
+        document.getElementById(
+            "analysisForm"
+        );
+
+    const input =
+        document.getElementById(
+            "evidenceFile"
+        );
+
+    const dropzone =
+        document.getElementById(
+            "evidenceDropzone"
+        );
+
+    const selectedFile =
+        document.getElementById(
+            "selectedFile"
+        );
+
+    const button =
+        document.getElementById(
+            "analyzeButton"
+        );
+
+    const buttonLabel =
+        button
+            ? button.querySelector(
+                ".analyze-button-label"
+            )
+            : null;
+
+    const arrow =
+        button
+            ? button.querySelector(
+                ".analyze-arrow"
+            )
+            : null;
+
+    const fileInformation =
+        document.getElementById(
+            "fileInformation"
+        );
+
+    const fileName =
+        document.getElementById(
+            "fileName"
+        );
+
+    const fileType =
+        document.getElementById(
+            "fileType"
+        );
+
+    const fileSize =
+        document.getElementById(
+            "fileSize"
+        );
+
+
+    if (
+        !form ||
+        !input ||
+        !dropzone ||
+        !selectedFile ||
+        !button
+    ) {
+        return;
+    }
+
+
+    /* ================================================================
+       FORMAT FILE SIZE
+    ================================================================ */
+
+    function formatFileSize(bytes) {
+
+        if (
+            typeof bytes !== "number" ||
+            !Number.isFinite(bytes)
+        ) {
+            return "Unknown";
+        }
+
+        if (bytes < 1024) {
+            return bytes + " B";
+        }
+
+        if (bytes < 1024 * 1024) {
+            return (
+                (bytes / 1024).toFixed(2) +
+                " KB"
+            );
+        }
+
+        if (bytes < 1024 * 1024 * 1024) {
+            return (
+                (bytes / (1024 * 1024)).toFixed(2) +
+                " MB"
+            );
+        }
+
+        return (
+            (bytes / (1024 * 1024 * 1024)).toFixed(2) +
+            " GB"
+        );
+    }
+
+
+    /* ================================================================
+       GET FILE TYPE
+    ================================================================ */
+
+    function getFileType(file) {
+
+        if (!file) {
+            return "Unknown";
+        }
+
+        if (
+            file.type &&
+            file.type.trim()
+        ) {
+            return file.type;
+        }
+
+        const name =
+            file.name || "";
+
+        const lastDot =
+            name.lastIndexOf(".");
+
+        if (
+            lastDot > 0 &&
+            lastDot < name.length - 1
+        ) {
+
+            return (
+                "." +
+                name
+                    .substring(lastDot + 1)
+                    .toLowerCase()
+            );
+
+        }
+
+        return "Unknown / no extension";
+    }
+
+
+    /* ================================================================
+       UPDATE FILE DISPLAY
+    ================================================================ */
+
+    function updateSelectedFile() {
+
+        if (
+            input.files &&
+            input.files.length > 0
+        ) {
+
+            const file =
+                input.files[0];
+
+            selectedFile.textContent =
+                file.name ||
+                "Unnamed file";
+
+            dropzone.classList.add(
+                "has-file"
+            );
+
+
+            if (fileInformation) {
+
+                fileInformation.hidden =
+                    false;
+
+            }
+
+
+            if (fileName) {
+
+                fileName.textContent =
+                    file.name ||
+                    "Unnamed file";
+
+            }
+
+
+            if (fileType) {
+
+                fileType.textContent =
+                    getFileType(file);
+
+            }
+
+
+            if (fileSize) {
+
+                fileSize.textContent =
+                    formatFileSize(
+                        file.size
+                    );
+
+            }
+
+        } else {
+
+            selectedFile.textContent =
+                "No file selected";
+
+            dropzone.classList.remove(
+                "has-file"
+            );
+
+
+            if (fileInformation) {
+
+                fileInformation.hidden =
+                    true;
+
+            }
+
+        }
+
+    }
+
+
+    /* ================================================================
+       FILE PICKER
+    ================================================================ */
+
+    function openFilePicker() {
+
+        if (
+            button.disabled
+        ) {
+            return;
+        }
+
+        input.click();
+
+    }
+
+
+    dropzone.addEventListener(
+        "click",
+        function (event) {
+
+            if (
+                event.target === input
+            ) {
+                return;
+            }
+
+            openFilePicker();
+
+        }
+    );
+
+
+    /* ================================================================
+       KEYBOARD ACCESS
+    ================================================================ */
+
+    dropzone.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+
+                event.preventDefault();
+
+                openFilePicker();
+
+            }
+
+        }
+    );
+
+
+    /* ================================================================
+       FILE SELECTION
+    ================================================================ */
+
+    input.addEventListener(
+        "change",
+        function () {
+
+            updateSelectedFile();
+
+
+            if (
+                input.files &&
+                input.files.length > 0
+            ) {
+
+                const file =
+                    input.files[0];
+
+
+                if (
+                    file.size > MAX_UPLOAD_BYTES
+                ) {
+
+                    alert(
+                        "File Too Large\n\n" +
+                        "Maximum upload size is " +
+                        MAX_UPLOAD_MB +
+                        " MB.\n\n" +
+                        "Selected file: " +
+                        formatFileSize(
+                            file.size
+                        )
+                    );
+
+                }
+
+            }
+
+        }
+    );
+
+
+    /* ================================================================
+       DRAG ENTER / OVER
+    ================================================================ */
+
+    [
+        "dragenter",
+        "dragover"
+    ].forEach(
+        function (eventName) {
+
+            dropzone.addEventListener(
+                eventName,
+                function (event) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    dropzone.classList.add(
+                        "drag-over"
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+    /* ================================================================
+       DRAG LEAVE
+    ================================================================ */
+
+    dropzone.addEventListener(
+        "dragleave",
+        function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (
+                !dropzone.contains(
+                    event.relatedTarget
+                )
+            ) {
+
+                dropzone.classList.remove(
+                    "drag-over"
+                );
+
+            }
+
+        }
+    );
+
+
+    /* ================================================================
+       DROP
+    ================================================================ */
+
+    dropzone.addEventListener(
+        "drop",
+        function (event) {
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            dropzone.classList.remove(
+                "drag-over"
+            );
+
+
+            const files =
+                event.dataTransfer
+                    ? event.dataTransfer.files
+                    : null;
+
+
+            if (
+                !files ||
+                files.length === 0
+            ) {
+                return;
+            }
+
+
+            const file =
+                files[0];
+
+
+            try {
+
+                const transfer =
+                    new DataTransfer();
+
+                transfer.items.add(
+                    file
+                );
+
+                input.files =
+                    transfer.files;
+
+                updateSelectedFile();
+
+
+                /* ====================================================
+                   MAXIMUM UPLOAD SIZE CHECK FOR DRAG & DROP
+                ==================================================== */
+
+                if (
+                    file.size > MAX_UPLOAD_BYTES
+                ) {
+
+                    alert(
+                        "File Too Large\n\n" +
+                        "Maximum upload size is " +
+                        MAX_UPLOAD_MB +
+                        " MB.\n\n" +
+                        "Selected file: " +
+                        formatFileSize(
+                            file.size
+                        )
+                    );
+
+                }
+
+            } catch (error) {
+
+                console.warn(
+                    "Unable to assign dropped file:",
+                    error
+                );
+
+            }
+
+        }
+    );
+
+
+    /* ================================================================
+       FORM SUBMISSION
+    ================================================================ */
+
+    form.addEventListener(
+        "submit",
+        function (event) {
+
+            if (
+                !input.files ||
+                input.files.length === 0
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    "Please choose an evidence file first."
+                );
+
+                return;
+
+            }
+
+
+            const file =
+                input.files[0];
+
+
+            /* ========================================================
+               MAXIMUM UPLOAD SIZE CHECK
+            ========================================================= */
+
+            if (
+                file.size > MAX_UPLOAD_BYTES
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    "File Too Large\n\n" +
+                    "Maximum upload size is " +
+                    MAX_UPLOAD_MB +
+                    " MB.\n\n" +
+                    "Selected file: " +
+                    formatFileSize(
+                        file.size
+                    )
+                );
+
+                return;
+
+            }
+
+
+            document.body.classList.add(
+                "analyzing"
+            );
+
+            button.disabled =
+                true;
+
+
+            if (buttonLabel) {
+
+                buttonLabel.textContent =
+                    "Analyzing Evidence";
+
+            }
+
+
+            if (arrow) {
+
+                arrow.textContent =
+                    "…";
+
+            }
+
+        }
+    );
+
+
+    /* ================================================================
+       INITIAL STATE
+    ================================================================ */
+
+    updateSelectedFile();
+
+
+})();
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,1309 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div>
+
+        <div class="eyebrow">
+            SYSTEM CONFIGURATION
+        </div>
+
+        <h1>
+            Settings
+        </h1>
+
+        <p>
+            Configure the String Forensics analysis environment.
+        </p>
+
+    </div>
+
+    <div class="page-header-action">
+
+        <span class="badge badge-pink">
+            GG
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- ===================================================================== -->
+<!-- APPLICATION SETTINGS                                                  -->
+<!-- ===================================================================== -->
+
+<section class="card">
+
+    <div class="card-header">
+
+        <div>
+
+            <div class="card-title">
+                Application Settings
+            </div>
+
+            <div class="card-description">
+                Configure the forensic analysis platform.
+            </div>
+
+        </div>
+
+        <span class="badge badge-pink">
+            CONFIGURATION
+        </span>
+
+    </div>
+
+
+    <div class="card-body">
+
+        {% if message %}
+
+        <div class="
+            settings-message
+            settings-message-{{ message_type }}
+        ">
+            {{ message }}
+        </div>
+
+        {% endif %}
+
+
+        <form
+            method="POST"
+            action="{{ url_for('save_app_settings') }}"
+            class="settings-form"
+        >
+
+            <!-- ========================================================= -->
+            <!-- APPLICATION INFORMATION                                   -->
+            <!-- ========================================================= -->
+
+            <div class="settings-section-title">
+                Application Information
+            </div>
+
+            <div class="settings-section-description">
+                Configure the application identity displayed throughout
+                the String Forensics platform.
+            </div>
+
+
+            <div class="settings-grid">
+
+
+                <!-- APPLICATION NAME -->
+
+                <div class="settings-field">
+
+                    <label for="application_name">
+                        Application Name
+                    </label>
+
+                    <input
+                        id="application_name"
+                        name="application_name"
+                        type="text"
+                        value="{{ settings.get('application_name', 'String Forensics') }}"
+                        maxlength="100"
+                    >
+
+                    <small>
+                        Name of the forensic analysis application.
+                    </small>
+
+                </div>
+
+
+                <!-- BRAND -->
+
+                <div class="settings-field">
+
+                    <label for="brand">
+                        Brand
+                    </label>
+
+                    <input
+                        id="brand"
+                        name="brand"
+                        type="text"
+                        value="{{ settings.get('brand', 'GG') }}"
+                        maxlength="50"
+                    >
+
+                    <small>
+                        Application brand or developer identifier.
+                    </small>
+
+                </div>
+
+
+                <!-- VERSION -->
+
+                <div class="settings-field">
+
+                    <label for="version">
+                        Version
+                    </label>
+
+                    <input
+                        id="version"
+                        name="version"
+                        type="text"
+                        value="{{ settings.get('version', '1.0.0') }}"
+                        maxlength="50"
+                    >
+
+                    <small>
+                        Current application version.
+                    </small>
+
+                </div>
+
+
+                <!-- MAXIMUM UPLOAD SIZE -->
+
+                <div class="settings-field">
+
+                    <label for="max_upload_mb">
+                        Maximum Upload Size
+                    </label>
+
+                    <input
+                        id="max_upload_mb"
+                        name="max_upload_mb"
+                        type="number"
+                        min="1"
+                        max="2048"
+                        value="{{ settings.get('max_upload_mb', 100) }}"
+                    >
+
+                    <small>
+                        Maximum evidence file size in MB.
+                        Allowed range: 1–2048 MB.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-divider"></div>
+
+
+            <!-- ========================================================= -->
+            <!-- ANALYSIS CONFIGURATION                                    -->
+            <!-- ========================================================= -->
+
+            <div class="settings-section-title">
+                Analysis Configuration
+            </div>
+
+            <div class="settings-section-description">
+                Control which forensic analysis components are enabled
+                during future file analyses.
+            </div>
+
+
+            <div class="settings-options">
+
+
+                <!-- ===================================================== -->
+                <!-- STRING EXTRACTION                                    -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="string_extraction_enabled"
+                        {% if settings.get('string_extraction_enabled', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            String Extraction
+                        </strong>
+
+                        <small>
+                            Enable extraction of forensic strings from
+                            uploaded evidence.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- ASCII STRINGS                                         -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="ascii_strings"
+                        {% if settings.get('analysis_config', {}).get('ascii_strings', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            ASCII Strings
+                        </strong>
+
+                        <small>
+                            Extract printable ASCII strings from
+                            analyzed files.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- UNICODE STRINGS                                       -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="unicode_strings"
+                        {% if settings.get('analysis_config', {}).get('unicode_strings', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            Unicode Strings
+                        </strong>
+
+                        <small>
+                            Extract UTF-16 and Unicode strings from
+                            analyzed files.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- IOC DETECTION                                         -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="detect_iocs"
+                        {% if settings.get('analysis_config', {}).get('detect_iocs', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            IOC Detection
+                        </strong>
+
+                        <small>
+                            Detect URLs, IP addresses, email addresses,
+                            paths, registry keys and other forensic
+                            indicators.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- ENTROPY ANALYSIS                                      -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="entropy_analysis"
+                        {% if settings.get('analysis_config', {}).get('entropy_analysis', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            Entropy Analysis
+                        </strong>
+
+                        <small>
+                            Calculate file entropy during forensic
+                            analysis.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- YARA                                                   -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="yara_enabled"
+                        {% if settings.get('yara_enabled', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            YARA Scanning
+                        </strong>
+
+                        <small>
+                            Run configured YARA rules during future
+                            forensic analyses.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- RISK ANALYSIS                                          -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="risk_analysis_enabled"
+                        {% if settings.get('risk_analysis_enabled', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            Risk Analysis
+                        </strong>
+
+                        <small>
+                            Calculate heuristic risk scores and classify
+                            analyzed files by risk level.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- AUTO REPORTS                                           -->
+                <!-- ===================================================== -->
+
+                <label class="setting-toggle">
+
+                    <input
+                        type="checkbox"
+                        name="auto_generate_reports"
+                        {% if settings.get('auto_generate_reports', True) %}
+                            checked
+                        {% endif %}
+                    >
+
+                    <span class="toggle-indicator"></span>
+
+                    <span class="toggle-content">
+
+                        <strong>
+                            Auto-generate Reports
+                        </strong>
+
+                        <small>
+                            Automatically save a persistent JSON report
+                            after an analysis completes.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <!-- ===================================================== -->
+                <!-- MINIMUM STRING LENGTH                                  -->
+                <!-- ===================================================== -->
+
+                <div class="settings-field settings-field-full">
+
+                    <label for="min_string_length">
+                        Minimum String Length
+                    </label>
+
+                    <input
+                        id="min_string_length"
+                        name="min_string_length"
+                        type="number"
+                        min="1"
+                        max="100"
+                        value="{{ settings.get('analysis_config', {}).get('min_string_length', 4) }}"
+                    >
+
+                    <small>
+                        Minimum number of characters required for an
+                        extracted string. Allowed range: 1–100.
+                    </small>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="settings-divider"></div>
+
+
+            <!-- ========================================================= -->
+            <!-- SETTINGS STORAGE                                          -->
+            <!-- ========================================================= -->
+
+            <div class="settings-section-title">
+                Configuration Storage
+            </div>
+
+            <div class="settings-storage-card">
+
+                <div class="storage-icon">
+                    JSON
+                </div>
+
+                <div class="storage-content">
+
+                    <strong>
+                        Persistent Settings
+                    </strong>
+
+                    <span>
+                        Application configuration is stored in
+                        <code>settings.json</code>.
+                    </span>
+
+                    <small>
+                        Settings are loaded when the application starts
+                        and saved whenever configuration changes are
+                        submitted.
+                    </small>
+
+                </div>
+
+                <span class="storage-status">
+                    ENABLED
+                </span>
+
+            </div>
+
+
+            <!-- ========================================================= -->
+            <!-- ACTIONS                                                    -->
+            <!-- ========================================================= -->
+
+            <div class="settings-actions">
+
+                <button
+                    type="submit"
+                    class="report-primary-button"
+                >
+                    Save Settings
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- ===================================================================== -->
+<!-- SYSTEM INFORMATION                                                    -->
+<!-- ===================================================================== -->
+
+<section class="card settings-info-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <div class="card-title">
+                System Information
+            </div>
+
+            <div class="card-description">
+                Current application environment.
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="settings-info-grid">
+
+
+            <div>
+
+                <span>
+                    PLATFORM
+                </span>
+
+                <strong>
+                    {{ settings.get('application_name', 'String Forensics') }}
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    DEVELOPER
+                </span>
+
+                <strong>
+                    {{ settings.get('brand', 'GG') }}
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    VERSION
+                </span>
+
+                <strong>
+                    {{ settings.get('version', '1.0.0') }}
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    ENGINE
+                </span>
+
+                <strong>
+                    ONLINE
+                </strong>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<style>
+
+/* ====================================================================== */
+/* SETTINGS FORM                                                          */
+/* ====================================================================== */
+
+.settings-form {
+    width: 100%;
+}
+
+
+/* ====================================================================== */
+/* SECTION HEADERS                                                        */
+/* ====================================================================== */
+
+.settings-section-title {
+
+    color: #eeeeee;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.8px;
+
+    text-transform: uppercase;
+
+    margin-bottom: 5px;
+}
+
+
+.settings-section-description {
+
+    color: #5f5f5f;
+
+    font-size: 8px;
+
+    line-height: 1.5;
+
+    margin-bottom: 18px;
+}
+
+
+/* ====================================================================== */
+/* GRID                                                                   */
+/* ====================================================================== */
+
+.settings-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 18px;
+}
+
+
+/* ====================================================================== */
+/* FIELDS                                                                 */
+/* ====================================================================== */
+
+.settings-field {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+
+.settings-field-full {
+
+    margin-top: 8px;
+
+    padding: 15px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.06);
+
+    border-radius: 8px;
+
+    background: #0b0b0b;
+}
+
+
+.settings-field label {
+
+    color: #999999;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.9px;
+
+    text-transform: uppercase;
+}
+
+
+.settings-field input {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    min-height: 40px;
+
+    padding: 0 12px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.08);
+
+    border-radius: 6px;
+
+    outline: none;
+
+    background: #090909;
+
+    color: #eeeeee;
+
+    font-size: 10px;
+}
+
+
+.settings-field input:focus {
+
+    border-color:
+        rgba(255, 182, 193, 0.45);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(255, 182, 193, 0.05);
+}
+
+
+.settings-field small {
+
+    color: #5f5f5f;
+
+    font-size: 8px;
+
+    line-height: 1.4;
+}
+
+
+/* ====================================================================== */
+/* DIVIDER                                                                */
+/* ====================================================================== */
+
+.settings-divider {
+
+    height: 1px;
+
+    margin: 26px 0;
+
+    background:
+        rgba(255, 255, 255, 0.06);
+}
+
+
+/* ====================================================================== */
+/* SETTINGS OPTIONS                                                       */
+/* ====================================================================== */
+
+.settings-options {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+
+/* ====================================================================== */
+/* MODERN TOGGLE ROW                                                      */
+/* ====================================================================== */
+
+.setting-toggle {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 15px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.06);
+
+    border-radius: 8px;
+
+    background: #0b0b0b;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        transform 0.15s ease;
+}
+
+
+.setting-toggle:hover {
+
+    border-color:
+        rgba(255, 182, 193, 0.22);
+
+    background: #0e0e0e;
+
+    transform: translateY(-1px);
+}
+
+
+/* ====================================================================== */
+/* HIDE NATIVE CHECKBOX                                                   */
+/* ====================================================================== */
+
+.setting-toggle input {
+
+    position: absolute;
+
+    opacity: 0;
+
+    width: 0;
+
+    height: 0;
+}
+
+
+/* ====================================================================== */
+/* TOGGLE SWITCH                                                          */
+/* ====================================================================== */
+
+.toggle-indicator {
+
+    position: relative;
+
+    display: block;
+
+    width: 42px;
+
+    height: 22px;
+
+    flex-shrink: 0;
+
+    border-radius: 999px;
+
+    background: #222222;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.10);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* ====================================================================== */
+/* TOGGLE KNOB                                                            */
+/* ====================================================================== */
+
+.toggle-indicator::after {
+
+    content: "";
+
+    position: absolute;
+
+    top: 3px;
+
+    left: 3px;
+
+    width: 14px;
+
+    height: 14px;
+
+    border-radius: 50%;
+
+    background: #777777;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+
+/* ====================================================================== */
+/* ON STATE                                                               */
+/* ====================================================================== */
+
+.setting-toggle input:checked + .toggle-indicator {
+
+    background:
+        rgba(255, 182, 193, 0.22);
+
+    border-color:
+        rgba(255, 182, 193, 0.45);
+}
+
+
+.setting-toggle input:checked + .toggle-indicator::after {
+
+    transform: translateX(20px);
+
+    background: #ffb6c1;
+}
+
+
+/* ====================================================================== */
+/* TOGGLE CONTENT                                                         */
+/* ====================================================================== */
+
+.toggle-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+
+.toggle-content strong {
+
+    color: #eeeeee;
+
+    font-size: 10px;
+
+    font-weight: 700;
+}
+
+
+.toggle-content small {
+
+    color: #666666;
+
+    font-size: 8px;
+
+    line-height: 1.4;
+}
+
+
+/* ====================================================================== */
+/* KEYBOARD ACCESSIBILITY                                                 */
+/* ====================================================================== */
+
+.setting-toggle input:focus-visible + .toggle-indicator {
+
+    box-shadow:
+        0 0 0 3px
+        rgba(255, 182, 193, 0.10);
+}
+
+
+/* ====================================================================== */
+/* STORAGE CARD                                                           */
+/* ====================================================================== */
+
+.settings-storage-card {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 15px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.06);
+
+    border-radius: 7px;
+
+    background: #0b0b0b;
+}
+
+
+.storage-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 42px;
+
+    height: 42px;
+
+    flex-shrink: 0;
+
+    border:
+        1px solid
+        rgba(255, 182, 193, 0.18);
+
+    border-radius: 6px;
+
+    background:
+        rgba(255, 182, 193, 0.05);
+
+    color: #ffb6c1;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.5px;
+}
+
+
+.storage-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    flex: 1;
+}
+
+
+.storage-content strong {
+
+    color: #eeeeee;
+
+    font-size: 10px;
+}
+
+
+.storage-content span {
+
+    color: #999999;
+
+    font-size: 9px;
+}
+
+
+.storage-content small {
+
+    color: #5f5f5f;
+
+    font-size: 8px;
+
+    line-height: 1.4;
+}
+
+
+.storage-content code {
+
+    color: #ffb6c1;
+
+    font-family: monospace;
+
+    font-size: 8px;
+}
+
+
+.storage-status {
+
+    padding: 5px 8px;
+
+    border:
+        1px solid
+        rgba(255, 182, 193, 0.18);
+
+    border-radius: 4px;
+
+    background:
+        rgba(255, 182, 193, 0.05);
+
+    color: #ffb6c1;
+
+    font-size: 7px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.7px;
+}
+
+
+/* ====================================================================== */
+/* ACTIONS                                                                */
+/* ====================================================================== */
+
+.settings-actions {
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    margin-top: 22px;
+}
+
+
+/* ====================================================================== */
+/* MESSAGE                                                                */
+/* ====================================================================== */
+
+.settings-message {
+
+    margin-bottom: 18px;
+
+    padding: 12px 14px;
+
+    border-radius: 6px;
+
+    font-size: 9px;
+
+    font-weight: 700;
+}
+
+
+.settings-message-success {
+
+    border:
+        1px solid
+        rgba(255, 182, 193, 0.22);
+
+    background:
+        rgba(255, 182, 193, 0.06);
+
+    color: #ffb6c1;
+}
+
+
+.settings-message-error {
+
+    border:
+        1px solid
+        rgba(255, 80, 100, 0.25);
+
+    background:
+        rgba(255, 80, 100, 0.06);
+
+    color: #ff8293;
+}
+
+
+/* ====================================================================== */
+/* INFO CARD                                                              */
+/* ====================================================================== */
+
+.settings-info-card {
+
+    margin-top: 24px;
+}
+
+
+.settings-info-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+
+.settings-info-grid > div {
+
+    padding: 15px;
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.06);
+
+    border-radius: 7px;
+
+    background: #0b0b0b;
+}
+
+
+.settings-info-grid span {
+
+    display: block;
+
+    color: #666666;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.9px;
+}
+
+
+.settings-info-grid strong {
+
+    display: block;
+
+    margin-top: 7px;
+
+    color: #eeeeee;
+
+    font-size: 10px;
+
+    word-break: break-word;
+}
+
+
+.status-enabled {
+
+    color: #ffb6c1 !important;
+}
+
+
+.status-disabled {
+
+    color: #666666 !important;
+}
+
+
+/* ====================================================================== */
+/* RESPONSIVE                                                             */
+/* ====================================================================== */
+
+@media (max-width: 700px) {
+
+    .settings-grid,
+    .settings-info-grid {
+
+        grid-template-columns: 1fr;
+    }
+
+
+    .settings-storage-card {
+
+        align-items: flex-start;
+
+        flex-wrap: wrap;
+    }
+
+
+    .storage-status {
+
+        margin-left: 56px;
+    }
+
+}
+
+</style>
+
+
+{% endblock %}

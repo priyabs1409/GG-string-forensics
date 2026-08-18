@@ -1,0 +1,1813 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="page-header">
+
+    <div>
+
+        <div class="eyebrow">
+            FORENSIC SIGNATURES
+        </div>
+
+        <h1>
+            YARA Rules
+        </h1>
+
+        <p>
+            Manage the YARA signature set used during
+            static forensic analysis.
+        </p>
+
+    </div>
+
+    <div class="page-header-action">
+
+        <span class="badge badge-pink">
+            YARA ENGINE
+        </span>
+
+    </div>
+
+</section>
+
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+
+    {% if messages %}
+
+        <div class="yara-messages">
+
+            {% for category, message in messages %}
+
+                <div class="yara-message yara-message-{{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+{% endwith %}
+
+
+<!-- ============================================================
+     ENGINE STATUS
+     ============================================================ -->
+
+<section class="card yara-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <div class="card-title">
+                YARA Engine Status
+            </div>
+
+            <div class="card-description">
+                Current availability of the YARA scanning engine.
+            </div>
+
+        </div>
+
+        {% if yara_available %}
+
+            <span class="badge badge-pink">
+                ENGINE READY
+            </span>
+
+        {% else %}
+
+            <span class="badge badge-pink">
+                ENGINE UNAVAILABLE
+            </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="yara-status-grid">
+
+            <div class="yara-status-item">
+
+                <span>
+                    ENGINE
+                </span>
+
+                <strong>
+                    {% if yara_available %}
+                        ENABLED
+                    {% else %}
+                        NOT INSTALLED
+                    {% endif %}
+                </strong>
+
+            </div>
+
+
+            <div class="yara-status-item">
+
+                <span>
+                    RULE FILES
+                </span>
+
+                <strong>
+                    {{ rules|length }}
+                </strong>
+
+            </div>
+
+
+            <div class="yara-status-item">
+
+                <span>
+                    ANALYSIS MODE
+                </span>
+
+                <strong>
+                    STATIC
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ============================================================
+     RULE FILES
+     ============================================================ -->
+
+<section class="card yara-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <div class="card-title">
+                Rule Files
+            </div>
+
+            <div class="card-description">
+                YARA signatures currently available to the forensic system.
+            </div>
+
+        </div>
+
+        <span class="badge badge-pink">
+            {{ rules|length }}
+            FILE{% if rules|length != 1 %}S{% endif %}
+        </span>
+
+    </div>
+
+
+    <div class="card-body yara-rule-body">
+
+        {% if rules %}
+
+            <div class="yara-rule-list">
+
+                {% for rule in rules %}
+
+                    <div class="yara-rule-item">
+
+                        <!-- =================================================
+                             RULE INFORMATION
+                             ================================================= -->
+
+                        <div class="yara-rule-main">
+
+                            <div class="yara-rule-name">
+                                {{ rule.name }}
+                            </div>
+
+                            <div class="yara-rule-meta">
+
+                                <span>
+                                    {{ rule.rules }}
+                                    RULE{% if rule.rules != 1 %}S{% endif %}
+                                </span>
+
+                                <span>
+                                    {{ rule.size }}
+                                    BYTES
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             FIXED ACTION COLUMN
+                             ================================================= -->
+
+                        <div class="yara-rule-actions">
+
+                            <button
+                                type="button"
+                                class="yara-action-button yara-view-button"
+                                data-yara-file="{{ rule.name }}"
+                            >
+                                VIEW
+                            </button>
+
+
+                            {% if rule.name != "rules.yar" %}
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'delete_yara_rule',
+                                        filename=rule.name
+                                    ) }}"
+                                    class="yara-delete-form"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="yara-action-button yara-delete-button"
+                                        data-delete-name="{{ rule.name }}"
+                                    >
+                                        DELETE
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="yara-action-button yara-protected">
+                                    PRIMARY
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="yara-empty">
+
+                <div class="yara-empty-icon">
+                    ◇
+                </div>
+
+                <strong>
+                    No YARA rule files found
+                </strong>
+
+                <span>
+                    Create a rule below to add a signature
+                    to the forensic engine.
+                </span>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- ============================================================
+     CREATE YARA RULE
+     ============================================================ -->
+
+<section class="card yara-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <div class="card-title">
+                Create YARA Rule
+            </div>
+
+            <div class="card-description">
+                Add a new signature file to the forensic rule set.
+            </div>
+
+        </div>
+
+        <span class="badge badge-pink">
+            NEW RULE
+        </span>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <form
+            method="POST"
+            action="{{ url_for('create_yara_rule') }}"
+            class="yara-create-form"
+        >
+
+            <div class="form-field">
+
+                <label for="rule_name">
+                    Rule File Name
+                </label>
+
+                <input
+                    type="text"
+                    id="rule_name"
+                    name="rule_name"
+                    class="yara-input"
+                    placeholder="suspicious_password"
+                    autocomplete="off"
+                    required
+                >
+
+                <div class="field-hint">
+                    The .yar extension will be added automatically.
+                </div>
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="rule_body">
+                    YARA Rule
+                </label>
+
+                <textarea
+                    id="rule_body"
+                    name="rule_body"
+                    class="yara-editor"
+                    spellcheck="false"
+                    required
+                    placeholder='rule SuspiciousPasswordString
+{
+    strings:
+        $password = "password"
+
+    condition:
+        $password
+}'
+                ></textarea>
+
+            </div>
+
+
+            <div class="yara-file-info">
+
+                <span>
+                    RULE DIRECTORY
+                </span>
+
+                <strong>
+                    rules/
+                </strong>
+
+            </div>
+
+
+            <div class="yara-actions">
+
+                <button
+                    type="submit"
+                    class="report-primary-button"
+                >
+                    Create YARA Rule
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- ============================================================
+     YARA INTEGRATION
+     ============================================================ -->
+
+<section class="card yara-card">
+
+    <div class="card-header">
+
+        <div>
+
+            <div class="card-title">
+                YARA Integration
+            </div>
+
+            <div class="card-description">
+                These rules are supplied to the analysis engine
+                during forensic processing.
+            </div>
+
+        </div>
+
+        <span class="badge badge-pink">
+            STATIC
+        </span>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <div class="yara-integration-grid">
+
+            <div class="yara-integration-item">
+
+                <span>
+                    PRIMARY RULE FILE
+                </span>
+
+                <strong>
+                    rules.yar
+                </strong>
+
+            </div>
+
+
+            <div class="yara-integration-item">
+
+                <span>
+                    RULE DIRECTORY
+                </span>
+
+                <strong>
+                    rules/
+                </strong>
+
+            </div>
+
+
+            <div class="yara-integration-item">
+
+                <span>
+                    ANALYSIS TYPE
+                </span>
+
+                <strong>
+                    STATIC
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ============================================================
+     YARA VIEW MODAL
+     ============================================================ -->
+
+<div
+    id="yaraModal"
+    class="yara-modal"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="yaraModalTitle"
+>
+
+    <div
+        class="yara-modal-backdrop"
+        data-close-yara-modal
+    ></div>
+
+
+    <div class="yara-modal-content">
+
+        <div class="yara-modal-header">
+
+            <div>
+
+                <div class="eyebrow">
+                    FORENSIC SIGNATURE
+                </div>
+
+                <h2 id="yaraModalTitle">
+                    YARA Rule
+                </h2>
+
+                <div
+                    id="yaraModalFilename"
+                    class="yara-modal-filename"
+                ></div>
+
+            </div>
+
+
+            <button
+                type="button"
+                id="yaraModalClose"
+                class="yara-modal-close"
+                aria-label="Close YARA rule"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div
+            id="yaraModalStatus"
+            class="yara-modal-status"
+            aria-live="polite"
+        >
+            Loading...
+        </div>
+
+
+        <div class="yara-viewer-wrapper">
+
+            <pre
+                id="yaraModalContent"
+                class="yara-viewer"
+            ></pre>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+/* ============================================================
+   GENERAL
+   ============================================================ */
+
+.yara-card {
+    margin-top: 24px;
+}
+
+
+/* ============================================================
+   FLASH MESSAGES
+   ============================================================ */
+
+.yara-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.yara-message {
+    padding: 12px 14px;
+
+    border-radius: 7px;
+
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.yara-message-success {
+    border: 1px solid rgba(255, 182, 193, 0.22);
+    background: rgba(255, 182, 193, 0.06);
+    color: #ffb6c1;
+}
+
+.yara-message-error {
+    border: 1px solid rgba(255, 80, 100, 0.25);
+    background: rgba(255, 80, 100, 0.06);
+    color: #ff8293;
+}
+
+
+/* ============================================================
+   ENGINE STATUS
+   ============================================================ */
+
+.yara-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.yara-status-item {
+    min-width: 0;
+
+    padding: 16px;
+
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 7px;
+
+    background: #0b0b0b;
+}
+
+.yara-status-item span,
+.yara-integration-item span {
+    display: block;
+
+    color: #666;
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.yara-status-item strong,
+.yara-integration-item strong {
+    display: block;
+
+    margin-top: 8px;
+
+    color: #eee;
+
+    font-size: 11px;
+}
+
+
+/* ============================================================
+   RULE LIST
+   ============================================================ */
+
+.yara-rule-body {
+    padding: 18px;
+}
+
+.yara-rule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+
+/* ============================================================
+   IMPORTANT:
+   FIXED 2-COLUMN RULE ROW
+   ============================================================ */
+
+.yara-rule-item {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        190px;
+
+    align-items: center;
+
+    column-gap: 24px;
+
+    min-height: 80px;
+
+    padding: 14px 16px;
+
+    box-sizing: border-box;
+
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+
+    background: #0b0b0b;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.yara-rule-item:hover {
+    border-color: rgba(255, 182, 193, 0.16);
+    background: #0d0d0d;
+}
+
+
+/* ============================================================
+   RULE INFORMATION
+   ============================================================ */
+
+.yara-rule-main {
+    min-width: 0;
+}
+
+.yara-rule-name {
+
+    width: 100%;
+
+    overflow: hidden;
+
+    color: #eeeeee;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.yara-rule-meta {
+
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    margin-top: 7px;
+
+    color: #666;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: 0.8px;
+}
+
+.yara-rule-meta span {
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   FIXED ACTION AREA
+   ============================================================ */
+
+.yara-rule-actions {
+
+    width: 190px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 80px);
+
+    justify-content: end;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+.yara-rule-actions form {
+    width: 80px;
+    margin: 0;
+}
+
+
+/* ============================================================
+   ALL ACTION CONTROLS SAME SIZE
+   ============================================================ */
+
+.yara-action-button {
+
+    width: 80px;
+    height: 36px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    border-radius: 6px;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* ============================================================
+   VIEW
+   ============================================================ */
+
+.yara-view-button {
+
+    border: 1px solid rgba(255, 182, 193, 0.20);
+
+    background: rgba(255, 182, 193, 0.035);
+
+    color: #ffb6c1;
+}
+
+.yara-view-button:hover {
+
+    border-color: rgba(255, 182, 193, 0.48);
+
+    background: rgba(255, 182, 193, 0.08);
+
+    color: #ffc4cd;
+}
+
+
+/* ============================================================
+   DELETE
+   ============================================================ */
+
+.yara-delete-button {
+
+    border: 1px solid rgba(255, 80, 100, 0.22);
+
+    background: rgba(255, 80, 100, 0.035);
+
+    color: #ff8293;
+}
+
+.yara-delete-button:hover {
+
+    border-color: rgba(255, 80, 100, 0.48);
+
+    background: rgba(255, 80, 100, 0.08);
+
+    color: #ff9aaa;
+}
+
+
+/* ============================================================
+   PRIMARY
+   ============================================================ */
+
+.yara-protected {
+
+    border-color:
+        rgba(255, 255, 255, 0.08);
+
+    background:
+        rgba(255, 255, 255, 0.015);
+
+    color: #555;
+
+    cursor: default;
+}
+
+
+/* ============================================================
+   EMPTY STATE
+   ============================================================ */
+
+.yara-empty {
+
+    min-height: 170px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 25px;
+
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+
+    text-align: center;
+}
+
+.yara-empty-icon {
+
+    margin-bottom: 4px;
+
+    color: #ffb6c1;
+
+    font-size: 22px;
+}
+
+.yara-empty strong {
+
+    color: #ddd;
+
+    font-size: 11px;
+}
+
+.yara-empty span {
+
+    color: #555;
+
+    font-size: 8px;
+}
+
+
+/* ============================================================
+   CREATE FORM
+   ============================================================ */
+
+.yara-create-form {
+    width: 100%;
+}
+
+.form-field {
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 18px;
+}
+
+.form-field label {
+
+    color: #aaa;
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.yara-input {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 13px 14px;
+
+    border: 1px solid rgba(255, 182, 193, 0.16);
+    border-radius: 7px;
+
+    outline: none;
+
+    background: #080808;
+    color: #eee;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 11px;
+}
+
+.yara-input:focus {
+
+    border-color:
+        rgba(255, 182, 193, 0.45);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(255, 182, 193, 0.05);
+}
+
+.field-hint {
+
+    color: #555;
+
+    font-size: 8px;
+}
+
+
+/* ============================================================
+   EDITOR
+   ============================================================ */
+
+.yara-editor {
+
+    width: 100%;
+    min-height: 300px;
+
+    box-sizing: border-box;
+
+    resize: vertical;
+
+    padding: 18px;
+
+    border: 1px solid rgba(255, 182, 193, 0.16);
+    border-radius: 8px;
+
+    outline: none;
+
+    background: #080808;
+    color: #eee;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 11px;
+    line-height: 1.7;
+
+    tab-size: 4;
+}
+
+.yara-editor:focus {
+
+    border-color:
+        rgba(255, 182, 193, 0.45);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(255, 182, 193, 0.05);
+}
+
+
+/* ============================================================
+   FILE INFO
+   ============================================================ */
+
+.yara-file-info {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-top: 14px;
+
+    padding: 12px 14px;
+
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+
+    background: #0b0b0b;
+}
+
+.yara-file-info span {
+
+    color: #666;
+
+    font-size: 8px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+}
+
+.yara-file-info strong {
+
+    color: #ffb6c1;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 9px;
+}
+
+
+/* ============================================================
+   CREATE BUTTON
+   ============================================================ */
+
+.yara-actions {
+
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 16px;
+}
+
+
+/* ============================================================
+   INTEGRATION
+   ============================================================ */
+
+.yara-integration-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+.yara-integration-item {
+
+    min-width: 0;
+
+    padding: 16px;
+
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 7px;
+
+    background: #0b0b0b;
+}
+
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+
+.yara-modal {
+
+    position: fixed;
+    inset: 0;
+
+    z-index: 9999;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    box-sizing: border-box;
+}
+
+.yara-modal.open {
+    display: flex;
+}
+
+.yara-modal-backdrop {
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        rgba(0, 0, 0, 0.82);
+
+    backdrop-filter:
+        blur(4px);
+}
+
+.yara-modal-content {
+
+    position: relative;
+    z-index: 2;
+
+    width: min(920px, 100%);
+
+    max-height: 82vh;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        rgba(255, 182, 193, 0.18);
+
+    border-radius: 10px;
+
+    background: #080808;
+
+    box-shadow:
+        0 25px 80px
+        rgba(0, 0, 0, 0.65);
+}
+
+.yara-modal-header {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 16px 18px;
+
+    border-bottom:
+        1px solid
+        rgba(255, 255, 255, 0.06);
+}
+
+.yara-modal-header h2 {
+
+    margin: 3px 0 0;
+
+    color: #eee;
+
+    font-size: 16px;
+}
+
+.yara-modal-filename {
+
+    margin-top: 5px;
+
+    color: #666;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 9px;
+}
+
+.yara-modal-close {
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+
+    background: #0d0d0d;
+    color: #888;
+
+    font-size: 22px;
+
+    cursor: pointer;
+}
+
+.yara-modal-close:hover {
+
+    border-color:
+        rgba(255, 182, 193, 0.3);
+
+    color: #ffb6c1;
+}
+
+.yara-modal-status {
+
+    min-height: 34px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 18px;
+
+    border-bottom:
+        1px solid
+        rgba(255, 255, 255, 0.04);
+
+    color: #666;
+
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.yara-modal-status.success {
+    color: #ffb6c1;
+}
+
+.yara-modal-status.error {
+    color: #ff8293;
+}
+
+.yara-viewer-wrapper {
+
+    min-height: 0;
+
+    overflow: auto;
+}
+
+.yara-viewer {
+
+    margin: 0;
+
+    padding: 20px;
+
+    color: #ddd;
+
+    font-family:
+        "Cascadia Code",
+        "Consolas",
+        monospace;
+
+    font-size: 11px;
+
+    line-height: 1.7;
+
+    white-space: pre;
+
+    tab-size: 4;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 850px) {
+
+    .yara-rule-item {
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            170px;
+
+        column-gap: 14px;
+    }
+
+    .yara-rule-actions {
+
+        width: 170px;
+
+        grid-template-columns:
+            repeat(2, 72px);
+    }
+
+    .yara-rule-actions form {
+        width: 72px;
+    }
+
+    .yara-action-button {
+        width: 72px;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .yara-status-grid,
+    .yara-integration-grid {
+
+        grid-template-columns: 1fr;
+    }
+
+    .yara-rule-item {
+
+        grid-template-columns: 1fr;
+
+        row-gap: 14px;
+    }
+
+    .yara-rule-actions {
+
+        width: 100%;
+
+        display: flex;
+
+        justify-content: flex-start;
+    }
+
+    .yara-rule-actions form {
+        width: auto;
+    }
+
+    .yara-action-button {
+        width: 80px;
+    }
+
+    .yara-modal {
+        padding: 12px;
+    }
+
+    .yara-modal-content {
+        max-height: 90vh;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .yara-rule-body {
+        padding: 12px;
+    }
+
+    .yara-rule-item {
+        padding: 13px;
+    }
+
+    .yara-rule-meta {
+        flex-wrap: wrap;
+        gap: 8px 14px;
+    }
+
+    .yara-file-info {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+(function () {
+
+    "use strict";
+
+
+    const modal =
+        document.getElementById("yaraModal");
+
+    const modalClose =
+        document.getElementById("yaraModalClose");
+
+    const modalFilename =
+        document.getElementById("yaraModalFilename");
+
+    const modalContent =
+        document.getElementById("yaraModalContent");
+
+    const modalStatus =
+        document.getElementById("yaraModalStatus");
+
+
+    if (
+        !modal ||
+        !modalClose ||
+        !modalFilename ||
+        !modalContent ||
+        !modalStatus
+    ) {
+        return;
+    }
+
+
+    let lastFocusedElement = null;
+
+
+    /* =========================================================
+       OPEN MODAL
+       ========================================================= */
+
+    async function openYaraModal(button) {
+
+        const filename =
+            button.getAttribute(
+                "data-yara-file"
+            );
+
+        if (!filename) {
+            return;
+        }
+
+
+        lastFocusedElement = button;
+
+
+        modal.classList.add("open");
+
+        modal.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+
+        document.body.classList.add(
+            "json-modal-open"
+        );
+
+
+        modalFilename.textContent =
+            filename;
+
+        modalStatus.textContent =
+            "Loading YARA rule...";
+
+        modalStatus.className =
+            "yara-modal-status";
+
+        modalContent.textContent =
+            "";
+
+
+        modalClose.focus();
+
+
+        try {
+
+            const template =
+                "{{ url_for(
+                    'view_yara_rule',
+                    filename='__FILENAME__'
+                ) }}";
+
+            const url =
+                template.replace(
+                    "__FILENAME__",
+                    encodeURIComponent(filename)
+                );
+
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        method: "GET",
+                        headers: {
+                            "Accept":
+                                "application/json"
+                        },
+                        cache: "no-store"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "HTTP " +
+                    response.status
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            if (!data.success) {
+
+                throw new Error(
+                    data.error ||
+                    "Unable to load YARA rule."
+                );
+
+            }
+
+
+            modalContent.textContent =
+                data.content || "";
+
+
+            modalStatus.textContent =
+                "YARA rule loaded successfully.";
+
+            modalStatus.className =
+                "yara-modal-status success";
+
+
+        } catch (error) {
+
+            console.error(
+                "Unable to load YARA rule:",
+                error
+            );
+
+
+            modalContent.textContent =
+                "Unable to load YARA rule.\n\n" +
+                "Please close this window and try again.";
+
+
+            modalStatus.textContent =
+                "Unable to load YARA rule.";
+
+            modalStatus.className =
+                "yara-modal-status error";
+
+        }
+
+    }
+
+
+    /* =========================================================
+       CLOSE MODAL
+       ========================================================= */
+
+    function closeYaraModal() {
+
+        modal.classList.remove("open");
+
+        modal.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        document.body.classList.remove(
+            "json-modal-open"
+        );
+
+
+        modalContent.textContent =
+            "";
+
+        modalFilename.textContent =
+            "";
+
+        modalStatus.textContent =
+            "";
+
+
+        if (
+            lastFocusedElement &&
+            document.body.contains(
+                lastFocusedElement
+            )
+        ) {
+
+            lastFocusedElement.focus();
+
+        }
+
+
+        lastFocusedElement =
+            null;
+
+    }
+
+
+    /* =========================================================
+       VIEW BUTTONS
+       ========================================================= */
+
+    document
+        .querySelectorAll(
+            ".yara-view-button"
+        )
+        .forEach(
+            function (button) {
+
+                button.addEventListener(
+                    "click",
+                    function () {
+
+                        openYaraModal(button);
+
+                    }
+                );
+
+            }
+        );
+
+
+    /* =========================================================
+       DELETE CONFIRMATION
+       ========================================================= */
+
+    document
+        .querySelectorAll(
+            ".yara-delete-button"
+        )
+        .forEach(
+            function (button) {
+
+                button.addEventListener(
+                    "click",
+                    function (event) {
+
+                        const name =
+                            button.getAttribute(
+                                "data-delete-name"
+                            );
+
+                        if (
+                            !name ||
+                            !confirm(
+                                "Delete " +
+                                name +
+                                "?"
+                            )
+                        ) {
+
+                            event.preventDefault();
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+
+    /* =========================================================
+       CLOSE CONTROLS
+       ========================================================= */
+
+    modalClose.addEventListener(
+        "click",
+        closeYaraModal
+    );
+
+
+    modal
+        .querySelector(
+            "[data-close-yara-modal]"
+        )
+        .addEventListener(
+            "click",
+            closeYaraModal
+        );
+
+
+    /* =========================================================
+       ESCAPE
+       ========================================================= */
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key === "Escape" &&
+                modal.classList.contains("open")
+            ) {
+
+                event.preventDefault();
+
+                closeYaraModal();
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       FOCUS TRAP
+       ========================================================= */
+
+    modal.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key !== "Tab" ||
+                !modal.classList.contains("open")
+            ) {
+                return;
+            }
+
+
+            const focusable =
+                modal.querySelectorAll(
+                    'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])'
+                );
+
+
+            if (!focusable.length) {
+                return;
+            }
+
+
+            const first =
+                focusable[0];
+
+            const last =
+                focusable[
+                    focusable.length - 1
+                ];
+
+
+            if (
+                event.shiftKey &&
+                document.activeElement === first
+            ) {
+
+                event.preventDefault();
+
+                last.focus();
+
+            }
+
+            else if (
+                !event.shiftKey &&
+                document.activeElement === last
+            ) {
+
+                event.preventDefault();
+
+                first.focus();
+
+            }
+
+        }
+    );
+
+
+})();
+
+</script>
+
+{% endblock %}

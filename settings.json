@@ -1,0 +1,20 @@
+{
+    "string_extraction_enabled": true,
+    "yara_enabled": true,
+    "risk_analysis_enabled": true,
+    "analysis_config": {
+        "min_string_length": 4,
+        "ascii_strings": true,
+        "unicode_strings": true,
+        "detect_iocs": true,
+        "entropy_analysis": true
+    },
+    "auto_generate_reports": true,
+    "max_upload_mb": 100,
+    "application_name": "String Forensics",
+    "brand": "GG",
+    "version": "2.0.0",
+    "string_analysis_enabled": true,
+    "ioc_detection_enabled": true,
+    "entropy_analysis_enabled": true
+}

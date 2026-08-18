@@ -1,0 +1,619 @@
+<!DOCTYPE html> 
+<html lang="en">  
+  
+<head>  
+  
+    <meta charset="UTF-8">  
+  
+    <meta 
+        name="viewport" 
+        content="width=device-width, initial-scale=1.0"
+    >  
+  
+    <meta 
+        name="description" 
+        content="String Forensics - Digital forensic analysis platform."
+    >  
+  
+    <meta name="author" content="GG">  
+  
+    <meta 
+        name="application-name" 
+        content="String Forensics"
+    >  
+  
+    <meta 
+        name="theme-color" 
+        content="#050505"
+    >  
+  
+    <title>  
+        {% if title %}  
+            {{ title }} | String Forensics  
+        {% else %}  
+            String Forensics | GG  
+        {% endif %}  
+    </title>  
+  
+  
+    <!-- ========================================================= 
+         EARLY DARK BACKGROUND 
+         ========================================================= -->  
+  
+    <style>  
+        html,  
+        body {  
+            margin: 0;  
+            padding: 0;  
+            width: 100%;  
+            min-height: 100%;  
+  
+            background: #050505;  
+            color: #eeeeee;  
+  
+            color-scheme: dark;  
+        }  
+  
+        body {  
+            min-height: 100vh;  
+        }  
+  
+        .app-shell {  
+            min-height: 100vh;  
+            background: #050505;  
+        }  
+    </style>  
+  
+  
+    <!-- ========================================================= 
+         MAIN STYLESHEET 
+         ========================================================= -->  
+  
+    <link 
+        rel="stylesheet" 
+        href="{{ url_for('static', filename='style.css') }}"
+    >  
+  
+  
+    {% block head %}{% endblock %}  
+  
+</head>  
+  
+  
+<body>  
+  
+<div class="app-shell">  
+  
+  
+    <!-- ========================================================= 
+         SIDEBAR 
+         ========================================================= -->  
+  
+    <aside 
+        class="sidebar" 
+        id="sidebar" 
+        aria-label="Application navigation"
+    >  
+  
+        <!-- BRAND -->  
+  
+        <div class="brand">  
+  
+            <a 
+                href="{{ url_for('index') }}" 
+                class="brand-link" 
+                aria-label="String Forensics Analyzer"
+            >  
+  
+                <div 
+                    class="brand-mark" 
+                    aria-hidden="true"
+                >  
+                    GG  
+                </div>  
+  
+                <div class="brand-text">  
+  
+                    <span class="brand-title">  
+                        String Forensics  
+                    </span>  
+  
+                    <span class="brand-subtitle">  
+                        DIGITAL FORENSICS PLATFORM  
+                    </span>  
+  
+                </div>  
+  
+            </a>  
+  
+        </div>  
+  
+  
+        <!-- ===================================================== 
+             NAVIGATION 
+             ===================================================== -->  
+  
+        <nav 
+            class="main-navigation" 
+            aria-label="Main navigation"
+        >  
+  
+  
+            <!-- ANALYSIS -->  
+  
+            <div class="nav-section-label">  
+                ANALYSIS  
+            </div>  
+  
+  
+            <!-- ANALYZER -->  
+  
+            <a 
+                href="{{ url_for('index') }}" 
+                class="nav-item{% if request.endpoint == 'index' %} active{% endif %}" 
+                {% if request.endpoint == 'index' %} 
+                    aria-current="page" 
+                {% endif %}
+            >  
+  
+                <span 
+                    class="nav-icon" 
+                    aria-hidden="true"
+                >  
+                    ⌂  
+                </span>  
+  
+                <span>  
+                    Analyzer  
+                </span>  
+  
+            </a>  
+  
+  
+            <!-- DASHBOARD -->  
+  
+            <a 
+                href="{{ url_for('dashboard') }}" 
+                class="nav-item{% if request.endpoint == 'dashboard' %} active{% endif %}" 
+                {% if request.endpoint == 'dashboard' %} 
+                    aria-current="page" 
+                {% endif %}
+            >  
+  
+                <span 
+                    class="nav-icon" 
+                    aria-hidden="true"
+                >  
+                    ▦  
+                </span>  
+  
+                <span>  
+                    Dashboard  
+                </span>  
+  
+            </a>  
+  
+  
+            <!-- ================================================= 
+                 FORENSICS 
+                 ================================================= -->  
+  
+            <div class="nav-section-label">  
+                FORENSICS  
+            </div>  
+  
+  
+            <!-- REPORTS -->  
+  
+            <a 
+                href="{{ url_for('reports') }}" 
+                class="nav-item{% if request.endpoint == 'reports' or request.endpoint == 'view_report' %} active{% endif %}" 
+                {% if request.endpoint == 'reports' or request.endpoint == 'view_report' %} 
+                    aria-current="page" 
+                {% endif %}
+            >  
+  
+                <span 
+                    class="nav-icon" 
+                    aria-hidden="true"
+                >  
+                    ◈  
+                </span>  
+  
+                <span>  
+                    Reports  
+                </span>  
+  
+            </a>  
+  
+  
+            <!-- YARA RULES -->  
+  
+            <a 
+                href="{{ url_for('yara_rules') }}" 
+                class="nav-item{% if request.endpoint == 'yara_rules' or request.endpoint == 'view_yara_rule' %} active{% endif %}" 
+                {% if request.endpoint == 'yara_rules' or request.endpoint == 'view_yara_rule' %} 
+                    aria-current="page" 
+                {% endif %}
+            >  
+  
+                <span 
+                    class="nav-icon" 
+                    aria-hidden="true"
+                >  
+                    ⌁  
+                </span>  
+  
+                <span>  
+                    YARA Rules  
+                </span>  
+  
+            </a>  
+  
+  
+            <!-- ================================================= 
+                 SYSTEM 
+                 ================================================= -->  
+  
+            <div class="nav-section-label">  
+                SYSTEM  
+            </div>  
+  
+  
+            <!-- SETTINGS -->  
+  
+            <a 
+                href="{{ url_for('settings') }}" 
+                class="nav-item{% if request.endpoint == 'settings' %} active{% endif %}" 
+                {% if request.endpoint == 'settings' %} 
+                    aria-current="page" 
+                {% endif %}
+            >  
+  
+                <span 
+                    class="nav-icon" 
+                    aria-hidden="true"
+                >  
+                    ⚙  
+                </span>  
+  
+                <span>  
+                    Settings  
+                </span>  
+  
+            </a>  
+  
+  
+        </nav>  
+  
+  
+        <!-- ===================================================== 
+             SIDEBAR FOOTER 
+             ===================================================== -->  
+  
+        <div class="sidebar-footer">  
+  
+            <!-- SYSTEM STATUS -->  
+  
+            <div class="system-status">  
+  
+                <span 
+                    class="status-dot" 
+                    aria-hidden="true"
+                ></span>  
+  
+                <div>  
+  
+                    <strong>  
+                        Engine Online  
+                    </strong>  
+  
+                    <small>  
+                        Forensic pipeline ready  
+                    </small>  
+  
+                </div>  
+  
+            </div>  
+  
+  
+            <!-- SIGNATURE -->  
+  
+            <div class="sidebar-signature">  
+  
+                <span>  
+                    Developed by  
+                </span>  
+  
+                <strong>  
+                    GG  
+                </strong>  
+  
+            </div>  
+  
+  
+            <!-- VERSION -->  
+  
+            <div class="version">  
+                String Forensics v1.0.0  
+            </div>  
+  
+        </div>  
+  
+    </aside>  
+  
+  
+    <!-- ========================================================= 
+         MAIN CONTENT 
+         ========================================================= -->  
+  
+    <main class="main-content">  
+  
+  
+        <!-- ===================================================== 
+             TOPBAR 
+             ===================================================== -->  
+  
+        <header class="topbar">  
+  
+  
+            <!-- MOBILE MENU -->  
+  
+            <button 
+                class="mobile-menu-button" 
+                id="mobileMenuButton" 
+                type="button" 
+                aria-label="Toggle navigation" 
+                aria-controls="sidebar" 
+                aria-expanded="false"
+            >  
+                ☰  
+            </button>  
+  
+  
+            <!-- BREADCRUMB -->  
+  
+            <div 
+                class="breadcrumb" 
+                aria-label="Breadcrumb"
+            >  
+  
+                <a 
+                    href="{{ url_for('index') }}" 
+                    class="breadcrumb-muted"
+                >  
+                    String Forensics  
+                </a>  
+  
+                <span 
+                    class="breadcrumb-separator" 
+                    aria-hidden="true"
+                >  
+                    /  
+                </span>  
+  
+                <span>  
+                    {% if title %}  
+                        {{ title }}  
+                    {% else %}  
+                        Analyzer  
+                    {% endif %}  
+                </span>  
+  
+            </div>  
+  
+  
+            <!-- TOPBAR ACTIONS -->  
+  
+            <div class="topbar-actions">  
+  
+  
+                <!-- ENGINE STATUS -->  
+  
+                <div 
+                    class="security-indicator" 
+                    title="Static analysis engine status"
+                >  
+  
+                    <span 
+                        class="status-dot" 
+                        aria-hidden="true"
+                    ></span>  
+  
+                    <span>  
+                        Analysis Engine Ready  
+                    </span>  
+  
+                </div>  
+  
+  
+                <!-- ================================================= 
+                     USER PROFILE BUTTON 
+                     ================================================= -->  
+  
+                <a 
+                    href="{{ url_for('profile') }}" 
+                    class="topbar-brand topbar-profile-button" 
+                    title="Open User Profile" 
+                    aria-label="Open User Profile"
+                >  
+                    <span 
+                        class="user-profile-icon" 
+                        aria-hidden="true"
+                    >  
+                        ♙  
+                    </span>  
+                </a>  
+  
+            </div>  
+  
+        </header>  
+  
+  
+        <!-- ===================================================== 
+             FLASH MESSAGES 
+             ===================================================== -->  
+  
+        {% with messages = get_flashed_messages(with_categories=true) %}  
+  
+            {% if messages %}  
+  
+                <div class="flash-container">  
+  
+                    {% for category, message in messages %}  
+  
+                        <div 
+                            class="flash-message flash-{{ category }}" 
+                            role="alert"
+                        >  
+                            {{ message }}  
+                        </div>  
+  
+                    {% endfor %}  
+  
+                </div>  
+  
+            {% endif %}  
+  
+        {% endwith %}  
+  
+  
+        <!-- ===================================================== 
+             PAGE CONTENT 
+             ===================================================== -->  
+  
+        <section class="page-content">  
+  
+            {% block content %}  
+            {% endblock %}  
+  
+        </section>  
+  
+  
+        <!-- ===================================================== 
+             FOOTER 
+             ===================================================== -->  
+  
+        <footer class="application-footer">  
+  
+  
+            <!-- FOOTER BRAND -->  
+  
+            <div class="footer-brand">  
+  
+                <a 
+                    href="{{ url_for('index') }}" 
+                    class="footer-brand-link"
+                >  
+  
+                    <span 
+                        class="footer-logo" 
+                        aria-hidden="true"
+                    >  
+                        GG  
+                    </span>  
+  
+                    <span>  
+                        String Forensics  
+                    </span>  
+  
+                </a>  
+  
+            </div>  
+  
+  
+            <!-- FOOTER LINKS -->  
+  
+            <div class="footer-links">  
+  
+                <a href="{{ url_for('index') }}">  
+                    Analyzer  
+                </a>  
+  
+                <span 
+                    class="footer-divider" 
+                    aria-hidden="true"
+                >  
+                    •  
+                </span>  
+  
+                <a href="{{ url_for('dashboard') }}">  
+                    Dashboard  
+                </a>  
+  
+                <span 
+                    class="footer-divider" 
+                    aria-hidden="true"
+                >  
+                    •  
+                </span>  
+  
+                <a href="{{ url_for('reports') }}">  
+                    Reports  
+                </a>  
+  
+                <span 
+                    class="footer-divider" 
+                    aria-hidden="true"
+                >  
+                    •  
+                </span>  
+  
+                <a href="{{ url_for('yara_rules') }}">  
+                    YARA Rules  
+                </a>  
+  
+                <span 
+                    class="footer-divider" 
+                    aria-hidden="true"
+                >  
+                    •  
+                </span>  
+  
+                <a href="{{ url_for('settings') }}">  
+                    Settings  
+                </a>  
+  
+            </div>  
+  
+  
+            <!-- FOOTER META -->  
+  
+            <div class="footer-meta">  
+  
+                <span>  
+                    Digital Forensics Platform  
+                </span>  
+  
+                <span>  
+                    v1.0.0  
+                </span>  
+  
+            </div>  
+  
+  
+        </footer>  
+  
+  
+    </main>  
+  
+</div>  
+  
+  
+<!-- ============================================================= 
+     APPLICATION JAVASCRIPT 
+     ============================================================= -->  
+  
+<script 
+    src="{{ url_for('static', filename='js/app.js') }}" 
+    defer
+></script>  
+  
+  
+{% block scripts %}  
+{% endblock %}  
+  
+  
+</body>  
+  
+</html>
